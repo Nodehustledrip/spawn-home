@@ -786,8 +786,10 @@
             : res.data.note
             ? "Created from a template. " + res.data.note
             : "Created — preview on the right. Download the zip to keep it.") +
-            (res.data.temporary || (!state.signedIn && res.data.saved !== "postgres" && res.data.saved !== "d1")
-              ? " Not signed in — this draft is temporary and can be cleared when Spawn updates. Sign in to keep it."
+            /* the always-on temp note under Create already says this for signed-out
+             * visitors; only repeat it when the server says temporary despite a session */
+            (res.data.temporary && state.signedIn
+              ? " This draft is temporary and can be cleared when Spawn updates."
               : "")
         );
         state.builds = [res.data.build].concat(

@@ -92,7 +92,7 @@
 </style>
   <link rel="preload" href="/styles.css?v=20261102" as="style" />
   <link rel="stylesheet" href="/styles.css?v=20261102" />
-  <link rel="stylesheet" href="/studio.css?v=20261103a" />
+  <link rel="stylesheet" href="/studio.css?v=20261109a" />
   <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -191,13 +191,10 @@
       <div class="build-side-head">
         <p class="kicker">On-site Build</p>
         <h1>Build an app</h1>
-        <p class="build-lead">Name it, pick a template, preview live, then change it in plain words. Same starter templates as Spawn desktop. Without an account, builds are temporary — sign in free to keep them, or download the zip. Free Build — no API credits needed.</p>
+        <p class="build-lead">Describe it, watch the preview, change it in plain words — then publish to a live link. Free, no API credits.</p>
       </div>
 
-      <div class="build-limits" role="note">
-        <strong>Honest limits</strong>
-        <p>Create, edit, preview and download here. Builds made without an account are temporary and can disappear when Spawn updates — download the zip anytime. <a href="/signin?next=/build">Sign in free</a> (email link) to keep builds in your account and <strong>Publish</strong> to a real <span class="mono">yourname.spawnapp.org</span> link that stays up 24/7. Free apps show a small “Made with Spawn” badge; <a class="build-intro-link" href="/pricing">Pro</a> removes it and adds custom domains.</p>
-      </div>
+      <p class="build-limits" role="note"><strong>Honest limits</strong> Without an account, drafts are temporary — <a href="/signin?next=/build" data-signin-keep>sign in free</a> to keep them and publish to <span class="mono">yourname.spawnapp.org</span>. Free apps carry a small “Made with Spawn” badge; <a href="/pricing">Pro</a> removes it and adds your own domain.</p>
 
       <section class="build-panel build-account" data-account hidden aria-label="Account">
         <p class="build-account-copy build-account-teaser" data-account-teaser>No account needed to start. <button type="button" class="build-account-link" data-account-open>Sign in</button> to save builds to your account or publish.</p>
@@ -268,15 +265,15 @@
           <span class="dot" data-preview-dot></span>
           <span data-preview-label>Preview</span>
           <span class="build-stage-path mono" data-preview-path></span>
-          <span class="build-ai-badge is-free" data-ai-badge title="Edits run free on this server — no API credits needed">Free Build</span>
-        </div>
-        <div class="build-stage-actions">
-          <span class="build-saved" data-saved hidden>Updated</span>
           <span class="build-store" data-store hidden role="status" aria-live="polite">
             <span class="build-store-dot" aria-hidden="true"></span>
             <span class="build-store-text" data-store-text>Temporary draft</span>
             <a class="build-store-link" data-store-signin data-signin-keep href="/signin?next=/build">Sign in to keep</a>
           </span>
+          <span class="build-ai-badge is-free" data-ai-badge title="Edits run free on this server — no API credits needed">Free Build</span>
+        </div>
+        <div class="build-stage-actions">
+          <span class="build-saved" data-saved hidden>Updated</span>
           <button type="button" class="build-dl-btn" data-download title="Download a static zip that opens from your computer" hidden>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.25M4.75 6.75 8 10l3.25-3.25M3 12.75h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span data-download-label>Download zip</span>
@@ -388,7 +385,7 @@
 
   <script src="/analytics.js" defer></script>
   <script src="/app.js" defer></script>
-  <script src="/build-app.js?v=20261103a" defer></script>
+  <script src="/build-app.js?v=20261109a" defer></script>
   <script src="/vendor/qrcode.js?v=1.4.4" defer></script>
   <script src="/share.js?v=20261102e" defer></script>
   <script src="/build-studio.js?v=20261103a" defer></script>

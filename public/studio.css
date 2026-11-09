@@ -296,3 +296,44 @@
 .build-store-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .build-store-link:focus-visible { outline: 2px solid rgba(212,165,116,.7); outline-offset: -4px; }
 @media (max-width: 640px) { .build-store { order: -1; } }
+
+/* Workspace fits the screen (2026-11-09): compact intro so the form leads, and on
+ * desktop the preview + Build chat stay pinned in view while the left column scrolls. */
+.page-build .build-side { gap: .85rem; }
+.page-build .build-side-head h1 { margin-bottom: .35rem; }
+.page-build .build-lead { font-size: .92rem; line-height: 1.5; text-wrap: pretty; }
+.page-build p.build-limits {
+  margin: 0; padding: .7rem .85rem; font-size: .82rem; line-height: 1.5; color: var(--muted);
+  background: transparent; border: 1px solid var(--line); border-left: 2px solid rgba(212,165,116,.55);
+  border-radius: 10px;
+}
+.page-build p.build-limits > strong {
+  display: inline; margin: 0 .3rem 0 0; font-size: .68rem; letter-spacing: .08em; vertical-align: 1px;
+}
+@media (min-width: 961px) and (min-height: 640px) {
+  .page-build .build-shell { align-items: start; }
+  .page-build .build-stage {
+    position: sticky; top: 4.75rem;
+    height: calc(100vh - 6rem); height: calc(100dvh - 6rem);
+    min-height: 560px;
+  }
+  .page-build .build-stage .build-preview-wrap { min-height: 0; }
+  .page-build .build-stage .build-preview { min-height: 0; }
+  .page-build .build-stage .sp-device[data-device-frame="desktop"] .sp-device-screen .build-preview { min-height: 0; }
+  .page-build .build-stage .build-chat { flex-shrink: 0; }
+}
+@media (max-width: 960px) {
+  .page-build p.build-limits { font-size: .84rem; }
+}
+/* Open build: tools win the chrome row; the name truncates on one line and the
+ * Free Build badge (repeated under the chat box) steps aside instead of overlapping. */
+.build-stage-chrome { flex-wrap: wrap; row-gap: .5rem; }
+.build-stage-title { flex: 1 1 9rem; min-width: 9rem; }
+.build-stage-title [data-preview-label] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.build-stage-actions { flex: 0 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap; row-gap: .4rem; margin-left: auto; }
+.build-stage-title .build-store { order: 0; flex-shrink: 0; margin-left: auto; min-height: 28px; }
+.build-stage-chrome:has(.sp-tools:not([hidden])) .build-stage-title { flex-basis: 100%; }
+.build-stage-chrome:has(.sp-tools:not([hidden])) .build-stage-actions { flex-basis: 100%; margin-left: 0; }
+.build-stage-chrome:has(.sp-tools:not([hidden])) .sp-tools { margin-right: auto; }
+.build-stage-chrome:has(.sp-tools:not([hidden])) .build-ai-badge,
+.build-stage-chrome:has(.sp-tools:not([hidden])) .build-stage-path { display: none; }
