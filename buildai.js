@@ -506,11 +506,16 @@ function geminiBody(system, userText, maxTokens, model, temperature) {
   };
 }
 
-async function geminiOnce(p, model, system, userText, maxTokens, timeoutMs, temperature) {
+async function geminiOnce(p, model, system, userText, maxTokens, timeoutMs, temperature, outerSignal) {
   const ctrl = new AbortController();
   const timer = setTimeout(function () {
     ctrl.abort();
   }, timeoutMs || TIMEOUT_MS);
+  const onOuter = function () { ctrl.abort(); };
+  if (outerSignal) {
+    if (outerSignal.aborted) ctrl.abort();
+    else outerSignal.addEventListener("abort", onOuter, { once: true });
+  }
   try {
     const res = await fetch(p.base + "/models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST",
@@ -544,6 +549,7 @@ async function geminiOnce(p, model, system, userText, maxTokens, timeoutMs, temp
     return extractJson(content);
   } finally {
     clearTimeout(timer);
+    if (outerSignal) outerSignal.removeEventListener("abort", onOuter);
   }
 }
 
@@ -606,6 +612,77 @@ async function geminiStreamOnce(p, model, system, userText, maxTokens, timeoutMs
   }
 }
 
+/* Edits (Build chat + element edits) are short JSON answers, but the preview model sometimes
+ * stalls for a minute or more on a request it would answer in ~3s a moment later. Instead of
+ * waiting out one slow call, start a second attempt (next model in line, or the same model
+ * again) when the first has not answered within the hedge window, or right away when it fails
+ * with an overload/timeout. First valid answer wins; the rest are aborted. */
+function editModels(p) {
+  const list = [p.model];
+  String(env("GEMINI_FALLBACK_MODEL") || "").split(",").forEach(function (m) { list.push(m.trim()); });
+  String(env("GEMINI_EDIT_HEDGE_MODELS") || "gemini-flash-lite-latest").split(",").forEach(function (m) { list.push(m.trim()); });
+  const out = [];
+  list.forEach(function (m) { if (m && out.indexOf(m) === -1) out.push(m); });
+  if (out.length < 3) out.splice(1, 0, p.model); /* retry the primary once if there is little to fall back to */
+  return out.slice(0, 3);
+}
+
+function hedgedGemini(p, system, userText, maxTokens, budgetMs, temperature) {
+  const models = editModels(p);
+  const hedgeMs = num("AI_EDIT_HEDGE_MS", 12000);
+  const budget = budgetMs || num("AI_EDIT_BUDGET_MS", 45000);
+  const outer = new AbortController();
+  return new Promise(function (resolve, reject) {
+    let started = 0;
+    let running = 0;
+    let done = false;
+    let lastErr = null;
+    let hedgeTimer = null;
+    const deadline = setTimeout(function () {
+      if (done) return;
+      done = true;
+      outer.abort();
+      const e = lastErr || Object.assign(new Error("Edit timed out"), { name: "AbortError", code: "timeout" });
+      reject(e);
+    }, budget);
+    function finish(fn, v) {
+      if (done) return;
+      done = true;
+      clearTimeout(deadline);
+      clearTimeout(hedgeTimer);
+      outer.abort();
+      fn(v);
+    }
+    function launch() {
+      if (done || started >= models.length) return;
+      const model = models[started];
+      const n = started;
+      started += 1;
+      running += 1;
+      clearTimeout(hedgeTimer);
+      hedgeTimer = setTimeout(launch, hedgeMs);
+      geminiOnce(p, model, system, userText, maxTokens, budget, temperature, outer.signal).then(
+        function (out) { finish(resolve, out); },
+        function (err) {
+          running -= 1;
+          if (done) return;
+          const status = err && err.httpStatus;
+          const transient = !status || status >= 500 || status === 429 || status === 404 || (err && err.name === "AbortError");
+          /* A plain 4xx from the primary (bad request/key) would repeat everywhere — stop. */
+          if (!transient && n === 0) return finish(reject, err);
+          lastErr = err;
+          console.error("[build-ai] edit attempt " + (n + 1) + " failed (" + ((err && err.code) || status || "error") + ")");
+          if (started < models.length) {
+            console.error("[build-ai] primary model slow/unavailable, trying next model");
+            launch();
+          } else if (running === 0) finish(reject, err);
+        }
+      );
+    }
+    launch();
+  });
+}
+
 /* Primary model, then (on 5xx overload/timeout only) the optional fallback model. */
 async function callGemini(p, system, userText, maxTokens, timeoutMs, temperature, onText) {
   if (onText) {
@@ -637,7 +714,7 @@ async function callGemini(p, system, userText, maxTokens, timeoutMs, temperature
 }
 
 async function callProvider(p, userText) {
-  if (p.kind === "gemini") return callGemini(p, SYSTEM, userText, p.maxTokens, TIMEOUT_MS, 0.3);
+  if (p.kind === "gemini") return hedgedGemini(p, SYSTEM, userText, p.maxTokens, num("AI_EDIT_BUDGET_MS", 45000), 0.3);
   const ctrl = new AbortController();
   const timer = setTimeout(function () {
     ctrl.abort();
@@ -988,7 +1065,7 @@ async function editElement(outer, context, prompt, ip, owner) {
     "\n\nSurrounding section (context only, do not return it):\n" + truncate(String(context || ""), 4000) +
     "\n\nElement to replace (return its replacement):\n" + String(outer || "").slice(0, 16000);
   try {
-    const out = await callGemini(p, ELEMENT_SYSTEM, user, 12000, 45000, 0.4);
+    const out = await hedgedGemini(p, ELEMENT_SYSTEM, user, 12000, 45000, 0.4);
     const html = checkElementReplacement(outer, out && out.html);
     return { ok: true, html: html, reply: String((out && out.reply) || "Updated.").slice(0, 200), provider: p.id, model: p.model };
   } catch (err) {

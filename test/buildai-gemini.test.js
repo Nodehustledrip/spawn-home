@@ -148,3 +148,34 @@ test("edit applies model patches and keeps the runtime on full rewrites", async 
   html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
   assert.ok(html.includes("data-ui-runtime"));
 });
+
+test("a stalled edit call is hedged by a second attempt instead of waiting it out", async function () {
+  process.env.AI_EDIT_HEDGE_MS = "50";
+  const root = scaffold();
+  fs.writeFileSync(path.join(root, "public", "index.html"), SITE_HTML);
+  fs.writeFileSync(path.join(root, "public", "styles.css"), SITE_CSS);
+  let calls = 0;
+  const models = [];
+  global.fetch = function (url, opts) {
+    calls += 1;
+    models.push(String(url).split("/models/")[1].split(":")[0]);
+    if (calls === 1) {
+      return new Promise(function (_res, rej) {
+        opts.signal.addEventListener("abort", function () { rej(Object.assign(new Error("aborted"), { name: "AbortError" })); });
+      });
+    }
+    return Promise.resolve(geminiOk({
+      reply: "Retitled.",
+      patches: [{ path: "public/index.html", find: "Lawn mowing and aeration in Cedar Rapids", replace: "Lawns done right" }],
+      files: [],
+    }));
+  };
+  const t = Date.now();
+  const r = await buildai.applyAiEdit(root, "retitle the hero", "9.9.9.9", "o1");
+  delete process.env.AI_EDIT_HEDGE_MS;
+  assert.equal(r.ok, true);
+  assert.ok(Date.now() - t < 2000);
+  assert.equal(calls, 2);
+  assert.ok(fs.readFileSync(path.join(root, "public", "index.html"), "utf8").includes("Lawns done right"));
+  assert.equal(models[0], "gemini-test-flash");
+});
