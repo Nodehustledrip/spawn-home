@@ -142,80 +142,78 @@
       <p class="kicker">Product tour</p>
       <h1>Walk the product UI</h1>
       <p class="lead">
-        Three screens inside Spawn — Build with chat, Run on localhost, Ship a public URL.
-        Real files on your machine. Jump any step.
+        Three screens on spawnapp.org/build — describe your app, refine it with a live
+        preview and Build chat, then publish a public URL. All in the browser. Jump any step.
       </p>
       <div class="tour-hero-actions">
         <a class="btn-solid" href="/build">Start building</a>
         <a class="link-quiet" href="/how">How it works</a>
       </div>
       <nav class="tour-rail" aria-label="Tour steps">
-        <a class="tour-rail-step" href="#build"><span>1</span> Build</a>
+        <a class="tour-rail-step" href="#describe"><span>1</span> Describe</a>
         <span class="tour-rail-join" aria-hidden="true"></span>
-        <a class="tour-rail-step" href="#run"><span>2</span> Run</a>
+        <a class="tour-rail-step" href="#refine"><span>2</span> Refine</a>
         <span class="tour-rail-join" aria-hidden="true"></span>
-        <a class="tour-rail-step" href="#ship"><span>3</span> Ship</a>
+        <a class="tour-rail-step" href="#publish"><span>3</span> Publish</a>
       </nav>
     </header>
 
     <ol class="tour-steps">
-      <!-- 1. Build -->
-      <li class="tour-step" id="build">
+      <!-- 1. Describe -->
+      <li class="tour-step" id="describe">
         <div class="tour-copy">
           <span class="tour-n" aria-hidden="true">01</span>
-          <h2>Build</h2>
+          <h2>Describe</h2>
           <p>
-            Describe the change. Spawn edits real files, shows the diff, and
-            refreshes the preview — you’re in a builder, not a throwaway demo.
+            Name your app, say what it is in a line, and pick a starting template.
+            Spawn writes a real multi-section site — copy, layout, and styles — while
+            you watch it come together.
           </p>
           <ul class="tour-bullets">
-            <li>Chat edits land as diffs you can read</li>
-            <li>File tree + open tabs stay in view</li>
-            <li>Same workspace you’ll ship from</li>
+            <li>No account needed to start</li>
+            <li>Five templates: landing, local service, dashboard, feed, leads</li>
+            <li>Signed-out drafts are temporary — sign in free to keep them</li>
           </ul>
         </div>
         <div class="tour-frame" aria-hidden="true">
           <div class="tf-chrome">
             <div class="tf-traffic"><i></i><i></i><i></i></div>
-            <div class="tf-title">Build · billing-app</div>
-            <div class="tf-badge">Chat</div>
+            <div class="tf-title">spawnapp.org/build</div>
+            <div class="tf-badge">New project</div>
           </div>
           <div class="tf-toolbar">
-            <span class="tf-tab on">pricing.tsx</span>
-            <span class="tf-tab">page.tsx</span>
-            <span class="tf-tab dim">layout.tsx</span>
-            <span class="tf-tool-meta">3 files · local</span>
+            <span class="tf-tab on">Landing + Paywall</span>
+            <span class="tf-tab">Local Service</span>
+            <span class="tf-tab dim">Dashboard</span>
+            <span class="tf-tool-meta">5 templates</span>
           </div>
           <div class="tf-body tf-build">
             <aside class="tf-tree">
-              <div class="tf-tree-h">Files</div>
+              <div class="tf-tree-h">Template</div>
               <ul>
-                <li class="folder">app/</li>
-                <li class="on">pricing.tsx</li>
-                <li>page.tsx</li>
-                <li>layout.tsx</li>
-                <li class="folder">lib/</li>
-                <li class="dim">package.json</li>
+                <li class="on">Landing + Paywall</li>
+                <li>Local Service</li>
+                <li>Dashboard Tool</li>
+                <li>Content Feed</li>
+                <li class="dim">Marketplace</li>
               </ul>
             </aside>
             <div class="tf-chat">
               <div class="tf-msg you">
-                <span class="tf-role">You</span>
-                Add a pricing table with Free, Pro, and Team.
+                <span class="tf-role">App name</span>
+                Cedar Roast
+              </div>
+              <div class="tf-msg you">
+                <span class="tf-role">What is it?</span>
+                Neighborhood coffee roaster with a bean subscription
               </div>
               <div class="tf-msg bot">
                 <span class="tf-role">Spawn</span>
-                Updated <code>pricing.tsx</code> — three tiers. Preview refreshed.
-              </div>
-              <div class="tf-diff">
-                <span class="tf-diff-h">+ pricing.tsx · 3 lines</span>
-                <pre><code><span class="ctx">  export function Pricing() {'{'}</span>
-<span class="add">+   return &lt;Tiers free pro team /&gt;</span>
-<span class="ctx">  {'}'}</span></code></pre>
+                Writing your site — laying out pages and sections. Usually about 25 seconds.
               </div>
               <div class="tf-compose">
-                <span>Ask for a change…<i class="tf-caret"></i></span>
-                <em>Send</em>
+                <span>No account needed<i class="tf-caret"></i></span>
+                <em>Create &amp; preview</em>
               </div>
             </div>
           </div>
@@ -228,30 +226,30 @@
         <span class="tour-bridge-line"></span>
       </li>
 
-      <!-- 2. Run -->
-      <li class="tour-step tour-step-flip" id="run">
+      <!-- 2. Refine -->
+      <li class="tour-step tour-step-flip" id="refine">
         <div class="tour-copy">
           <span class="tour-n" aria-hidden="true">02</span>
-          <h2>Run</h2>
+          <h2>Refine</h2>
           <p>
-            Hit Run and the app starts on localhost. Same process you’ll ship —
-            click it, hot-reload it, keep iterating until it feels right.
+            The real pages load in the preview. Ask Build chat for changes in plain
+            words, click any text to edit it in place, or restyle the whole app in one tap.
           </p>
           <ul class="tour-bullets">
-            <li>Real localhost process, not a mock render</li>
-            <li>Hot reload as Build chat lands changes</li>
-            <li>Deploy stays optional until you’re ready</li>
+            <li>Build chat changes copy, sections, layout, and style</li>
+            <li>Desktop, tablet, and phone sizes — plus a QR for your phone</li>
+            <li>Every change saved as a version you can compare or restore</li>
           </ul>
         </div>
         <div class="tour-frame" aria-hidden="true">
           <div class="tf-chrome">
             <div class="tf-traffic"><i></i><i></i><i></i></div>
-            <div class="tf-title">Preview · billing-app</div>
-            <div class="tf-badge tf-badge-ok"><i class="tf-pulse"></i> Running</div>
+            <div class="tf-title">Preview · Cedar Roast</div>
+            <div class="tf-badge tf-badge-ok"><i class="tf-pulse"></i> Ready</div>
           </div>
           <div class="tf-addr">
             <span class="tf-lock"></span>
-            <span class="tf-url">localhost:5173/pricing</span>
+            <span class="tf-url">spawnapp.org/preview/b7f2c91…</span>
             <span class="tf-reload">↻</span>
           </div>
           <div class="tf-body tf-run">
@@ -267,27 +265,27 @@
               </div>
               <div class="tf-ptiers">
                 <div class="tf-tier">
-                  <em>Free</em>
-                  <strong>$0</strong>
-                  <span class="tf-tier-f">1 seat</span>
+                  <em>Sampler</em>
+                  <strong>$14</strong>
+                  <span class="tf-tier-f">3 bags</span>
                 </div>
                 <div class="tf-tier on">
-                  <em>Pro</em>
-                  <strong>$29</strong>
-                  <span class="tf-tier-f">Unlimited</span>
+                  <em>Monthly</em>
+                  <strong>$22</strong>
+                  <span class="tf-tier-f">Fresh roast</span>
                 </div>
                 <div class="tf-tier">
-                  <em>Team</em>
-                  <strong>$99</strong>
-                  <span class="tf-tier-f">SSO + seats</span>
+                  <em>Café</em>
+                  <strong>$89</strong>
+                  <span class="tf-tier-f">Wholesale</span>
                 </div>
               </div>
             </div>
             <div class="tf-status-bar">
               <span class="tf-dot"></span>
-              Preview · hot reload
+              Desktop · Tablet · Phone
               <span class="tf-status-sep">·</span>
-              <span class="tf-mono-soft">vite ready in 312ms</span>
+              <span class="tf-mono-soft">v3 saved</span>
             </div>
           </div>
         </div>
@@ -299,56 +297,56 @@
         <span class="tour-bridge-line"></span>
       </li>
 
-      <!-- 3. Ship / Go Live -->
-      <li class="tour-step" id="ship">
+      <!-- 3. Publish -->
+      <li class="tour-step" id="publish">
         <div class="tour-copy">
           <span class="tour-n" aria-hidden="true">03</span>
-          <h2>Ship</h2>
+          <h2>Publish</h2>
           <p>
-            Publish to Spawn Cloud for a live https://&lt;name&gt;.spawnapp.org URL
-            that stays up 24/7 with your PC off. Load secrets
-            and plugins — without leaving the builder.
+            Sign in free, pick a name, and publish to Spawn Cloud. Your app goes live at
+            https://&lt;name&gt;.spawnapp.org and stays up 24/7 — close the tab and it
+            keeps serving.
           </p>
           <ul class="tour-bullets">
-            <li>Private until you press Go Live</li>
-            <li>Live at &lt;name&gt;.spawnapp.org — copy or QR</li>
-            <li>Up 24/7 from Spawn Cloud — PC off is fine</li>
-            <li>Iterate after — Build chat still works</li>
+            <li>Copy the link, share it to X, or show the QR</li>
+            <li>Optional: list it in the gallery and let people remix it</li>
+            <li>Publish again any time to ship a new version</li>
+            <li>Pro: your own domain, no “Made with Spawn” badge</li>
           </ul>
           <a class="btn-solid tour-inline-cta" href="/build">Start building</a>
         </div>
         <div class="tour-frame" aria-hidden="true">
           <div class="tf-chrome">
             <div class="tf-traffic"><i></i><i></i><i></i></div>
-            <div class="tf-title">Go Live · billing-app</div>
+            <div class="tf-title">Publish · Cedar Roast</div>
             <div class="tf-badge tf-badge-live">Live</div>
           </div>
           <div class="tf-body tf-ship">
             <div class="tf-live-card">
               <div class="tf-live-row">
-                <em>Public URL</em>
-                <strong>https://… · copyable</strong>
+                <em>Your app is live</em>
+                <strong>cedar-roast.spawnapp.org</strong>
               </div>
               <div class="tf-live-meta">
                 <span><i class="ok"></i> HTTPS</span>
-                <span><i class="ok"></i> Domain attached</span>
-                <span><i class="ok"></i> Secrets loaded</span>
+                <span><i class="ok"></i> Spawn Cloud · 24/7</span>
+                <span><i class="ok"></i> Version 3</span>
               </div>
               <div class="tf-checklist">
-                <span class="done">Build</span>
-                <span class="done">Deploy</span>
-                <span class="done">DNS</span>
+                <span class="done">Sign in</span>
+                <span class="done">Name</span>
+                <span class="done">Publish</span>
                 <span class="on">Live</span>
               </div>
               <div class="tf-live-actions">
                 <span class="tf-btn-mock primary">Open live site</span>
-                <span class="tf-btn-mock">Copy URL</span>
-                <span class="tf-btn-mock">Plugins</span>
+                <span class="tf-btn-mock">Copy link</span>
+                <span class="tf-btn-mock">Share</span>
               </div>
             </div>
             <div class="tf-domain-row">
-              <span class="tf-mono">billing.yourdomain.com</span>
-              <span class="tf-chip">DNS verified</span>
+              <span class="tf-mono">cedarroast.com</span>
+              <span class="tf-chip">Own domain · Pro</span>
             </div>
           </div>
         </div>
@@ -362,16 +360,16 @@
       </div>
       <ul class="tour-get-grid">
         <li>
-          <strong>Private builder</strong>
-          <span>Runs on your machine. Code and secrets stay local until you publish.</span>
+          <strong>In your browser</strong>
+          <span>Nothing to install. The desktop app is optional, for working from files on disk.</span>
         </li>
         <li>
           <strong>Real preview</strong>
-          <span>Localhost process you can click — same app you’ll ship.</span>
+          <span>The actual pages Spawn wrote, at desktop, tablet, or phone size.</span>
         </li>
         <li>
           <strong>Public URL</strong>
-          <span>Publish to Spawn Cloud — a live &lt;name&gt;.spawnapp.org URL, up 24/7; secrets inside Spawn.</span>
+          <span>Publish to Spawn Cloud at &lt;name&gt;.spawnapp.org, up 24/7. Download the zip any time.</span>
         </li>
       </ul>
     </section>
@@ -381,7 +379,7 @@
       <div class="tour-next-grid">
         <a class="tour-next-card" href="/how">
           <strong>How it works</strong>
-          <span>The conceptual loop — create, run, chat, live.</span>
+          <span>The full loop — create, preview, chat, live.</span>
         </a>
         <a class="tour-next-card" href="/showcase">
           <strong>Showcase</strong>
@@ -392,7 +390,7 @@
 
     <section class="tour-cta how-cta">
       <h2>Ready when you are</h2>
-      <p>Free to start. Walk the UI above, then build one yourself.</p>
+      <p>Free to start, no account needed. Walk the UI above, then build one yourself.</p>
       <div class="product-hero-links product-cta-links">
         <a class="btn-solid" href="/build">Start building</a>
         <a class="link-quiet" href="/showcase">See the showcase</a>

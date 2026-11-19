@@ -99,7 +99,7 @@
     var captionEl = document.querySelector("[data-ide-caption]");
 
     var CAPTIONS = {
-      home: "Home — your app files and a live preview on your machine.",
+      home: "Home — your app and a live preview, right in the browser.",
       build: "Example: ask Spawn to add pricing — it edits the file.",
       live: "Go Live — Publish to Spawn Cloud; live at name.spawnapp.org, up 24/7 after you close the tab."
     };
