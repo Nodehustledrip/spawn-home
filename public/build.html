@@ -76,6 +76,10 @@
     .build-publish-apex { color: var(--muted); font-size: .85rem; }
     .build-publish-fine { font-size: .8rem; }
     .build-publish-form[hidden], .build-publish-done[hidden] { display: none !important; }
+    .build-publish-signin[hidden], .build-publish-signin [hidden] { display: none !important; }
+    .build-publish-signin-form { max-width: 30rem; }
+    .build-publish-signin-form .build-publish-row .btn-solid { width: auto; flex: 0 0 auto; }
+    @media (max-width: 520px) { .build-publish-signin-form .build-publish-row .btn-solid { flex: 1 1 auto; } }
     .build-publish-opts { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .7rem; }
     .build-publish-check { display: inline-flex; align-items: center; gap: .45rem; font-size: .88rem; color: var(--text); cursor: pointer; }
     .build-publish-check input { accent-color: var(--accent, #d4a574); width: 16px; height: 16px; }
@@ -288,6 +292,28 @@
       </div>
 
       <div class="build-publish" data-publish-panel hidden>
+        <div class="build-publish-signin" data-publish-signin hidden>
+          <div data-publish-signin-ask>
+            <p class="build-account-title">Sign in to publish <span data-publish-signin-name>this app</span></p>
+            <p class="build-account-copy">Publishing is free. We’ll email you a one-time link — open it in this browser and you’ll come straight back to this draft, ready to pick its <span class="mono">.spawnapp.org</span> address.</p>
+            <form class="build-account-form build-publish-signin-form" data-publish-signin-form novalidate>
+              <label class="sr-only" for="publish-email">Email</label>
+              <input id="publish-email" type="email" name="email" required maxlength="254" placeholder="you@company.com" autocomplete="email" data-publish-email />
+              <div class="build-publish-row">
+                <button type="submit" class="btn-solid" data-publish-signin-submit>Email me a link</button>
+                <button type="button" class="build-account-link" data-publish-close>Cancel</button>
+              </div>
+            </form>
+            <p class="build-account-note" data-publish-signin-note role="status" aria-live="polite"></p>
+          </div>
+          <div class="build-account-sent" data-publish-signin-sent hidden>
+            <span class="dot-ok" aria-hidden="true"></span>
+            <div>
+              <p class="build-account-title">Check your email</p>
+              <p class="build-account-copy">We sent a link to <strong data-publish-signin-to></strong>. Open it in this browser — it works once, expires in 15 minutes, and brings you back here to publish. <button type="button" class="build-account-link" data-publish-signin-retry>Use a different email</button></p>
+            </div>
+          </div>
+        </div>
         <form class="build-publish-form" data-publish-form novalidate>
           <p class="build-account-title">Publish to Spawn Cloud</p>
           <p class="build-account-copy">Pick a name. Your app goes live at <span class="mono" data-publish-url>yourname.spawnapp.org</span> and stays up 24/7.</p>
@@ -385,7 +411,7 @@
 
   <script src="/analytics.js" defer></script>
   <script src="/app.js" defer></script>
-  <script src="/build-app.js?v=20261109a" defer></script>
+  <script src="/build-app.js?v=20261126a" defer></script>
   <script src="/vendor/qrcode.js?v=1.4.4" defer></script>
   <script src="/share.js?v=20261102e" defer></script>
   <script src="/build-studio.js?v=20261103a" defer></script>

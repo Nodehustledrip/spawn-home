@@ -23,6 +23,9 @@
   /* ?b=<id> from a sign-in return link, captured before the URL is tidied. */
   var INITIAL_B = null;
   try { INITIAL_B = new URLSearchParams(location.search).get("b"); } catch (_) {}
+  /* ?publish=1 rides along when Publish asked for sign-in: reopen the publish step on return. */
+  var RESUME_PUBLISH = false;
+  try { RESUME_PUBLISH = !!INITIAL_B && new URLSearchParams(location.search).get("publish") === "1"; } catch (_) {}
   var memOwner = null;
   function randomToken() {
     var bytes = new Uint8Array(24);
@@ -359,12 +362,13 @@
   function openPublish() {
     if (!state.activeId) return;
     track("publish_started", { signed_in: !!state.signedIn });
+    var panel = $("[data-publish-panel]");
+    var signin = $("[data-publish-signin]");
     if (!state.signedIn) {
-      appendChat("build", "Publishing is free with an account — enter your email above and we’ll send a sign-in link. Your builds come with you.");
-      promptSignin({ signin: true });
+      showPublishSignin();
       return;
     }
-    var panel = $("[data-publish-panel]");
+    if (signin) signin.hidden = true;
     var input = $("[data-publish-slug]");
     var b = state.builds.filter(function (x) { return x.id === state.activeId; })[0] || {};
     var saved = recall("spawn_pub_" + state.activeId);
@@ -394,6 +398,70 @@
         .catch(function () {});
     }
     try { input.focus(); input.select(); } catch (_) {}
+  }
+  /* Signed out: ask for the email right where Publish was clicked (not a scroll to the
+   * sidebar), and send a link that returns to this draft with the publish step open. */
+  function showPublishSignin() {
+    var panel = $("[data-publish-panel]");
+    var signin = $("[data-publish-signin]");
+    if (!panel || !signin) { promptSignin({ signin: true }); return; }
+    var b = state.builds.filter(function (x) { return x.id === state.activeId; })[0] || {};
+    var nm = $("[data-publish-signin-name]");
+    if (nm) nm.textContent = b.name ? "“" + b.name + "”" : "this app";
+    $("[data-publish-form]").hidden = true;
+    $("[data-publish-done]").hidden = true;
+    $("[data-publish-signin-ask]").hidden = false;
+    $("[data-publish-signin-sent]").hidden = true;
+    setPubSigninNote("");
+    signin.hidden = false;
+    panel.hidden = false;
+    var input = $("[data-publish-email]");
+    var acct = $("[data-account-email-input]");
+    if (input && !input.value && acct && acct.value) input.value = acct.value;
+    try { panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+    setTimeout(function () { try { input.focus(); } catch (_) {} }, 200);
+  }
+  function setPubSigninNote(msg, isError) {
+    var n = $("[data-publish-signin-note]");
+    if (!n) return;
+    n.textContent = msg || "";
+    n.classList.toggle("is-error", !!isError);
+  }
+  function onPublishSignin(e) {
+    e.preventDefault();
+    var input = $("[data-publish-email]");
+    var btn = $("[data-publish-signin-submit]");
+    var email = String((input && input.value) || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setPubSigninNote("Enter a valid email address.", true); return; }
+    if (!state.activeId) return;
+    btn.disabled = true;
+    setPubSigninNote("Sending…");
+    fetch("/api/auth/request", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, next: "/build?b=" + encodeURIComponent(state.activeId) + "&publish=1" }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) { setPubSigninNote((d && d.error) || "Couldn’t send a link — try again.", true); return; }
+        track("signin_requested", { from: "publish" });
+        setPubSigninNote("");
+        $("[data-publish-signin-to]").textContent = email;
+        $("[data-publish-signin-ask]").hidden = true;
+        $("[data-publish-signin-sent]").hidden = false;
+      })
+      .catch(function () { setPubSigninNote("Network error — try again.", true); })
+      .finally(function () { btn.disabled = false; });
+  }
+  /* Back from the sign-in link with ?publish=1: once the draft is open and the
+   * session is known, go straight to picking the address. */
+  var resumedPublish = false;
+  function maybeResumePublish() {
+    if (!RESUME_PUBLISH || resumedPublish || !state.signedIn || state.activeId !== INITIAL_B) return;
+    resumedPublish = true;
+    appendChat("build", "You’re signed in and this draft is saved to your account. Pick an address and publish.");
+    openPublish();
   }
   function updatePubUrl() {
     var input = $("[data-publish-slug]");
@@ -525,8 +593,17 @@
     if (b) b.addEventListener("click", openPublish);
     var f = $("[data-publish-form]");
     if (f) f.addEventListener("submit", onPublish);
-    var c = $("[data-publish-close]");
-    if (c) c.addEventListener("click", function () { $("[data-publish-panel]").hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-publish-close]"), function (c) {
+      c.addEventListener("click", function () { $("[data-publish-panel]").hidden = true; });
+    });
+    var sf = $("[data-publish-signin-form]");
+    if (sf) sf.addEventListener("submit", onPublishSignin);
+    var sr = $("[data-publish-signin-retry]");
+    if (sr) sr.addEventListener("click", function () {
+      $("[data-publish-signin-sent]").hidden = true;
+      $("[data-publish-signin-ask]").hidden = false;
+      try { $("[data-publish-email]").focus(); } catch (_) {}
+    });
     var i = $("[data-publish-slug]");
     if (i) i.addEventListener("input", updatePubUrl);
     fetch("/api/cloud/status", { credentials: "same-origin", cache: "no-store" })
@@ -606,7 +683,7 @@
     }
   }
 
-  function loadBuilds() {
+  function loadBuilds(afterAccount) {
     return api("/api/builds", { cache: "no-store" })
       .then(function (r) {
         return r.json();
@@ -628,8 +705,11 @@
             return b.id === want;
           });
           if (still) openBuild(want);
-          else if (want === recall(LAST_KEY)) store(LAST_KEY, null);
+          else if (want === INITIAL_B && state.signedIn && afterAccount) {
+            setNote("That draft was made in another browser, so it didn’t come with this sign-in. Open the link in the browser you built it in — or start a new one here.", true);
+          } else if (want === recall(LAST_KEY)) store(LAST_KEY, null);
         }
+        maybeResumePublish();
       })
       .catch(function () {});
   }
@@ -1123,7 +1203,7 @@
     renderTemplates();
     loadTemplates();
     loadAccount().then(function (active) {
-      if (active) loadBuilds();
+      if (active) return loadBuilds(true);
     }).finally(function () { startRemix(); });
     loadBuilds();
   }
