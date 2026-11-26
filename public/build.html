@@ -44,8 +44,7 @@
     }
     .build-upgrade-link { color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
     .build-account { display: grid; gap: 0.6rem; }
-    .build-account.is-compact [data-account-out] { display: none; }
-    .build-account:not(.is-compact) [data-account-teaser] { display: none; }
+    .build-account.is-compact:not(.is-asking) { display: none; }
     .build-account.is-asking { outline: 1px solid var(--accent); outline-offset: 4px; border-radius: 12px; transition: outline-color .3s; }
     .build-account[hidden], .build-account [hidden] { display: none !important; }
     .build-account-title { margin: 0; font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
@@ -198,10 +197,9 @@
         <p class="build-lead">Describe it, watch the preview, change it in plain words — then publish to a live link. Free, no API credits.</p>
       </div>
 
-      <p class="build-limits" role="note"><strong>Honest limits</strong> Without an account, drafts are temporary — <a href="/signin?next=/build" data-signin-keep>sign in free</a> to keep them and publish to <span class="mono">yourname.spawnapp.org</span>. Free apps carry a small “Made with Spawn” badge; <a href="/pricing">Pro</a> removes it and adds your own domain.</p>
+      <p class="build-limits" role="note" data-signed-out-note>Without an account, drafts live only on this server and are cleared when Spawn updates. <a href="/signin?next=/build" data-signin-keep data-account-open>Sign in free</a> to keep them and publish to <span class="mono">yourname.spawnapp.org</span>. Free apps carry a small “Made with Spawn” badge; <a href="/pricing">Pro</a> removes it and adds your own domain.</p>
 
       <section class="build-panel build-account" data-account hidden aria-label="Account">
-        <p class="build-account-copy build-account-teaser" data-account-teaser>No account needed to start. <button type="button" class="build-account-link" data-account-open>Sign in</button> to save builds to your account or publish.</p>
         <div data-account-out>
           <p class="build-account-title">Save your builds and publish</p>
           <p class="build-account-copy">A free account keeps your builds and lets you publish to Spawn Cloud. We’ll email you a one-time sign-in link — no password.</p>
@@ -247,7 +245,6 @@
           <button type="submit" class="btn-solid build-submit" data-create-submit>
             <span data-create-label>Create &amp; preview</span>
           </button>
-          <p class="build-form-note build-temp-note" data-temp-note hidden>Not signed in — this draft is temporary and can be cleared when Spawn updates. <a href="/signin?next=/build" data-signin-keep>Sign in to keep it.</a></p>
           <p class="build-form-note" data-create-note role="status" aria-live="polite"></p>
         </form>
       </section>

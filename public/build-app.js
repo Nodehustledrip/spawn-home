@@ -618,14 +618,20 @@
 
   /* Moment-of-value sign-in: the server asks for an email only when a limit is hit. */
   function promptSignin(data) {
-    if (!data || !data.signin) return;
+    if (!data || !data.signin) return false;
     var box = $("[data-account]");
     var input = $("[data-account-email-input]");
-    if (!box || box.hidden || !input) return;
+    if (!box || !input) return false;
+    /* The panel starts hidden until /api/auth/config says sign-in is on.
+       After that, signed-out compact is hidden with CSS (the merged notice
+       holds the Sign in link). Don't intercept the link before auth is ready. */
+    if (box.hidden && !box.classList.contains("is-compact") && !box.classList.contains("is-asking")) return false;
+    box.hidden = false;
     box.classList.remove("is-compact");
     box.classList.add("is-asking");
     try { box.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
     setTimeout(function () { try { input.focus(); } catch (_) {} }, 350);
+    return true;
   }
 
   /* Product analytics (PostHog via analytics.js). No PII — no emails, names or prompt text. */
@@ -1014,6 +1020,16 @@
     n.classList.toggle("is-error", !!isError);
   }
 
+  function bindSigninOpeners() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-account-open]"), function (opener) {
+      if (opener._bound) return;
+      opener._bound = true;
+      opener.addEventListener("click", function (e) {
+        if (promptSignin({ signin: true }) && e && e.preventDefault) e.preventDefault();
+      });
+    });
+  }
+
   function renderAccount(me) {
     var box = $("[data-account]");
     if (!box) return;
@@ -1022,17 +1038,11 @@
     state.signedIn = signedIn;
     state.plan = signedIn ? me.plan : null;
     $("[data-account-out]").hidden = signedIn;
-    var teaser = $("[data-account-teaser]");
-    if (teaser) teaser.hidden = signedIn;
-    var tempNote = $("[data-temp-note]");
-    if (tempNote) tempNote.hidden = signedIn;
+    var signedOutNote = $("[data-signed-out-note]");
+    if (signedOutNote) signedOutNote.hidden = signedIn;
     renderStore();
     if (!signedIn && !box.classList.contains("is-asking") && !/signin=/.test(location.search)) box.classList.add("is-compact");
-    var opener = $("[data-account-open]");
-    if (opener && !opener._bound) {
-      opener._bound = true;
-      opener.addEventListener("click", function () { promptSignin({ signin: true }); });
-    }
+    bindSigninOpeners();
     $("[data-account-sent]").hidden = true;
     $("[data-account-in]").hidden = !signedIn;
     if (!signedIn && $("[data-account-billing]")) $("[data-account-billing]").hidden = true;

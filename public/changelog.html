@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud hosting, custom domains, the gallery with Remix and new starters." />
+  <meta name="description" content="What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud, Elite, the gallery with Remix, and honest signed-out drafts." />
     <meta name="robots" content="index,follow" />
   <meta name="theme-color" content="#0a0a0b" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta property="og:title" content="Spawn Changelog — What&#x27;s New" />
-  <meta property="og:description" content="What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud hosting, custom domains, the gallery with Remix and new starters." />
+  <meta property="og:description" content="What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud, Elite, the gallery with Remix, and honest signed-out drafts." />
   <meta property="og:url" content="https://spawnapp.org/changelog" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Spawn" />
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Spawn Changelog — What&#x27;s New" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Spawn Changelog — What&#x27;s New" />
-  <meta name="twitter:description" content="What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud hosting, custom domains, the gallery with Remix and new starters." />
+  <meta name="twitter:description" content="What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud, Elite, the gallery with Remix, and honest signed-out drafts." />
   <meta name="twitter:image" content="https://spawnapp.org/og.png" />
   <title>Spawn Changelog — What&#x27;s New</title>
   <link rel="canonical" href="https://spawnapp.org/changelog" />
@@ -70,7 +70,7 @@
    "@id": "https://spawnapp.org/changelog#webpage",
    "url": "https://spawnapp.org/changelog",
    "name": "Spawn Changelog — What's New",
-   "description": "What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud hosting, custom domains, the gallery with Remix and new starters.",
+   "description": "What shipped on Spawn: the AI builder, browser publishing, Spawn Cloud, Elite, the gallery with Remix, and honest signed-out drafts.",
    "isPartOf": {
     "@id": "https://spawnapp.org/#website"
    },
@@ -143,12 +143,179 @@
       <p class="kicker">Changelog</p>
       <h1>What we shipped</h1>
       <p class="lead">
-        Recent work on spawnapp.org — product pages, clean URLs, waitlist,
-        and the analytics that keep shipping honest.
+        Recent work on spawnapp.org — the browser builder, publishing to a
+        live link, Spawn Cloud, and the plans around it.
       </p>
     </header>
 
     <div class="changelog-timeline">
+      <section class="changelog-day" aria-labelledby="day-2026-11-26">
+        <h2 id="day-2026-11-26" class="changelog-date">
+          <time datetime="2026-11-26">November 26, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>Build — one honest note when you’re signed out</h3>
+            <p>
+              The overlapping sign-in messages on <a href="/build">/build</a> are now a
+              single note: drafts without an account live only on this server and are
+              cleared when Spawn updates. Sign in free to keep them and publish to
+              <span class="mono">yourname.spawnapp.org</span>. The New project form sits
+              higher on a phone, and the preview still shows whether an open draft is
+              temporary or saved to your account.
+            </p>
+          </li>
+          <li class="changelog-entry">
+            <h3>Publish — sign in without leaving the draft</h3>
+            <p>
+              If you tap Publish while signed out, the email form now appears in the
+              publish panel itself &mdash; it names your app, instead of sending you
+              to a sign-in box in the sidebar. Open the link in the same browser and
+              you come back to that draft with publish already open and the address
+              filled in. If the link opens in a different browser, a short note
+              explains that the draft didn&rsquo;t come along.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="changelog-day" aria-labelledby="day-2026-11-19">
+        <h2 id="day-2026-11-19" class="changelog-date">
+          <time datetime="2026-11-19">November 19, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>How + Tour — the real browser path</h3>
+            <p>
+              <a href="/how">How it works</a> and the <a href="/tour">Tour</a> now
+              describe the path you actually take: Create, Preview, Chat, then live
+              at <a href="/build">/build</a>. That includes templates, a device
+              preview with a phone QR code, click-to-edit, version history, publish
+              to <span class="mono">yourname.spawnapp.org</span>, and a zip you can
+              download. Copy about localhost, a PC that has to stay on, or a private
+              machine is gone, including leftover lines in the
+              <a href="/faq">FAQ</a>.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="changelog-day" aria-labelledby="day-2026-11-11">
+        <h2 id="day-2026-11-11" class="changelog-date">
+          <time datetime="2026-11-11">November 11, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>Home + Why — a draft in the browser, then a public URL</h3>
+            <p>
+              The <a href="/">home page</a> and <a href="/why">Why</a> now lead with
+              the browser-first story: start a draft, publish a public URL, and
+              download the zip if you want a copy you keep. Framing around localhost
+              or a machine that has to stay on is gone.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="changelog-day" aria-labelledby="day-2026-11-10">
+        <h2 id="day-2026-11-10" class="changelog-date">
+          <time datetime="2026-11-10">November 10, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>Build chat — a second try when an edit is slow</h3>
+            <p>
+              If a Build chat edit sits for 12 seconds or the model is overloaded,
+              Spawn starts a second attempt in the background. The first complete
+              answer wins, instead of waiting a full minute and then falling back.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="changelog-day" aria-labelledby="day-2026-11-09">
+        <h2 id="day-2026-11-09" class="changelog-date">
+          <time datetime="2026-11-09">November 9, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>Build — the workspace fits the screen</h3>
+            <p>
+              On a desktop, the preview and Build chat stay pinned in view while the
+              left column scrolls. On a phone, the New project form leads, so you
+              can start a draft without hunting past the preview pane.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="changelog-day" aria-labelledby="day-2026-11-05">
+        <h2 id="day-2026-11-05" class="changelog-date">
+          <time datetime="2026-11-05">November 5, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>Product — start in the browser</h3>
+            <p>
+              The <a href="/product">Product</a> page now leads with Build in the
+              browser, not a private machine you have to keep online.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="changelog-day" aria-labelledby="day-2026-11-03">
+        <h2 id="day-2026-11-03" class="changelog-date">
+          <time datetime="2026-11-03">November 3, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>Build — Temporary draft or saved to your account</h3>
+            <p>
+              An open build on <a href="/build">/build</a> now says plainly whether
+              it is a temporary draft or saved to your account. Sign in from that
+              note and you return to the draft you had open. Builds made without an
+              account stay temporary; the saved state reports the truth.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="changelog-day" aria-labelledby="day-2026-11-02">
+        <h2 id="day-2026-11-02" class="changelog-date">
+          <time datetime="2026-11-02">November 2, 2026</time>
+        </h2>
+        <ol class="changelog-entries">
+          <li class="changelog-entry">
+            <h3>Spawn Elite</h3>
+            <p>
+              A new <a href="/pricing">Elite</a> plan at $25/month, or $250/year
+              (save 2 months): password-protected sites, visitor stats, 50 custom
+              domains, higher limits, and early access. Switch between Pro and Elite
+              and you&rsquo;re charged only the prorated difference. Manage the plan
+              from your <a href="/account">account</a> page.
+            </p>
+          </li>
+          <li class="changelog-entry">
+            <h3>Builder studio on /build</h3>
+            <p>
+              The preview on <a href="/build">/build</a> now streams changes as they
+              land, with click-to-edit, a version timeline, a share sheet and QR
+              code, style presets, and a device preview. History thumbnails and
+              compare use the preview&rsquo;s light or dark theme, uploaded photos
+              are read safely, and the toolbar is tighter on a phone.
+            </p>
+          </li>
+          <li class="changelog-entry">
+            <h3>Gallery — a cleaner phone layout</h3>
+            <p>
+              The <a href="/gallery">gallery</a> no longer spills sideways on a
+              phone. Arrows are easier to hit, and tap targets meet a 44px minimum.
+            </p>
+          </li>
+        </ol>
+      </section>
+
       <section class="changelog-day" aria-labelledby="day-2026-11-01">
         <h2 id="day-2026-11-01" class="changelog-date">
           <time datetime="2026-11-01">November 1, 2026</time>
@@ -180,6 +347,24 @@
               Published apps can also keep a <span class="mono">members/</span> folder
               that only approved accounts can open, and an owner view protected by an
               <span class="mono">OWNER_KEY</span> secret.
+            </p>
+          </li>
+          <li class="changelog-entry">
+            <h3>Gallery of published apps, with Remix</h3>
+            <p>
+              Published apps can appear on the <a href="/gallery">gallery</a> with a
+              share card and a Remix button that copies the pages, styles and images
+              into your own build &mdash; never data, sign-ins or keys. The shelf
+              also has Spawn starters, including a Game category, with clearer
+              titles and photography on several of them.
+            </p>
+          </li>
+          <li class="changelog-entry">
+            <h3>Free Build AI</h3>
+            <p>
+              Creating an app and editing it in Build chat now run on a free cloud
+              model, with daily limits, and fall back to honest offline rules when
+              the budget runs out. No API credits to buy.
             </p>
           </li>
           <li class="changelog-entry">
