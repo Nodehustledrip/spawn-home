@@ -555,9 +555,14 @@ async function geminiOnce(p, model, system, userText, maxTokens, timeoutMs, temp
 
 /* Streaming variant (SSE). onText(chunk) gets visible text as it arrives; resolves to the same
  * parsed JSON a non-streamed call returns, so the final build is identical either way. */
-async function geminiStreamOnce(p, model, system, userText, maxTokens, timeoutMs, temperature, onText) {
+async function geminiStreamOnce(p, model, system, userText, maxTokens, timeoutMs, temperature, onText, outerSignal) {
   const ctrl = new AbortController();
   const timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || TIMEOUT_MS);
+  const onOuter = function () { ctrl.abort(); };
+  if (outerSignal) {
+    if (outerSignal.aborted) ctrl.abort();
+    else outerSignal.addEventListener("abort", onOuter, { once: true });
+  }
   try {
     const res = await fetch(p.base + "/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse", {
       method: "POST",
@@ -609,6 +614,7 @@ async function geminiStreamOnce(p, model, system, userText, maxTokens, timeoutMs
     return extractJson(content);
   } finally {
     clearTimeout(timer);
+    if (outerSignal) outerSignal.removeEventListener("abort", onOuter);
   }
 }
 
@@ -683,34 +689,102 @@ function hedgedGemini(p, system, userText, maxTokens, budgetMs, temperature) {
   });
 }
 
-/* Primary model, then (on 5xx overload/timeout only) the optional fallback model. */
-async function callGemini(p, system, userText, maxTokens, timeoutMs, temperature, onText) {
-  if (onText) {
+/* Create: the streamed write usually shows text within ~2s and finishes in 15-30s, but the
+ * preview model sometimes hangs silently and a 110s timeout, a non-streamed retry and the
+ * fallback model then ran back to back (a visitor once watched the "writing" screen for almost
+ * four minutes before getting a template). Keep the stream as the first attempt; when it has
+ * been silent too long (no text yet after GEN_FIRST_TEXT_MS, or a mid-write pause over
+ * GEN_IDLE_MS) start the next model in parallel, and start one straight away when an attempt
+ * fails. First valid site wins, the rest are aborted, and the whole create is capped at
+ * budgetMs so a stuck provider falls back to the template quickly and honestly. */
+function hedgedGenerate(p, system, userText, maxTokens, budgetMs, temperature, onText) {
+  const models = editModels(p);
+  const firstTextMs = num("AI_GENERATE_FIRST_TEXT_MS", 15000);
+  const idleMs = num("AI_GENERATE_IDLE_MS", 25000);
+  const budget = budgetMs || num("AI_GENERATE_BUDGET_MS", 90000);
+  const outer = new AbortController();
+  return new Promise(function (resolve, reject) {
+    let started = 0;
+    let running = 0;
+    let done = false;
+    let lastErr = null;
     let streamed = false;
-    try {
-      return await geminiStreamOnce(p, p.model, system, userText, maxTokens, timeoutMs, temperature, function (t) {
-        streamed = true;
-        onText(t);
-      });
-    } catch (err) {
-      /* 4xx (incl. quota 429): the same model would answer the same — only the fallback model is worth a call. */
-      if (err && err.httpStatus && err.httpStatus < 500) {
-        if (err.httpStatus !== 429 || !p.fallbackModel || p.fallbackModel === p.model) throw err;
-        try { onText(null, { reset: true, streamed: streamed }); } catch (_) {}
-        return geminiOnce(p, p.fallbackModel, system, userText, maxTokens, timeoutMs, temperature);
+    let lastSign = Date.now();
+    let watch = null;
+    const deadline = setTimeout(function () {
+      if (done) return;
+      done = true;
+      clearInterval(watch);
+      outer.abort();
+      console.error("[build-ai] generate budget spent (" + budget + "ms, " + started + " attempt(s))");
+      reject(Object.assign(new Error("Generate timed out"), { name: "AbortError", code: "timeout" }));
+    }, budget);
+    function finish(fn, v, winner) {
+      if (done) return;
+      done = true;
+      clearTimeout(deadline);
+      clearInterval(watch);
+      outer.abort();
+      /* A non-streamed attempt won after the stream drew part of a site: clear the live view. */
+      if (fn === resolve && winner !== 0 && streamed && onText) {
+        try { onText(null, { reset: true, streamed: true }); } catch (_) {}
       }
-      console.error("[build-ai] stream failed (" + ((err && err.code) || "error") + "), retrying without streaming");
-      try { onText(null, { reset: true, streamed: streamed }); } catch (_) {}
+      fn(v);
     }
-  }
-  try {
-    return await geminiOnce(p, p.model, system, userText, maxTokens, timeoutMs, temperature);
-  } catch (err) {
-    const transient = err && (err.httpStatus >= 500 || err.httpStatus === 429 || err.name === "AbortError");
-    if (!transient || !p.fallbackModel || p.fallbackModel === p.model) throw err;
-    console.error("[build-ai] primary model unavailable, trying fallback model");
-    return geminiOnce(p, p.fallbackModel, system, userText, maxTokens, timeoutMs, temperature);
-  }
+    function launch() {
+      if (done || started >= models.length) return;
+      const n = started;
+      const model = models[n];
+      started += 1;
+      running += 1;
+      lastSign = Date.now();
+      if (n > 0) console.error("[build-ai] generate attempt " + (n + 1) + " started (" + model + ")");
+      const call =
+        n === 0 && onText
+          ? geminiStreamOnce(p, model, system, userText, maxTokens, budget, temperature, function (t) {
+              if (done) return;
+              streamed = true;
+              lastSign = Date.now();
+              onText(t);
+            }, outer.signal)
+          : geminiOnce(p, model, system, userText, maxTokens, budget, temperature, outer.signal);
+      call.then(
+        function (out) { finish(resolve, out, n); },
+        function (err) {
+          running -= 1;
+          if (done) return;
+          const status = err && err.httpStatus;
+          const transient = !status || status >= 500 || status === 429 || status === 404 || (err && err.name === "AbortError");
+          if (!transient && n === 0) return finish(reject, err);
+          lastErr = err;
+          console.error("[build-ai] generate attempt " + (n + 1) + " failed (" + ((err && err.code) || status || "error") + ")");
+          /* Quota will not clear in seconds and spends the shared free tier: only an explicitly
+           * configured fallback model is worth one more call. */
+          if (status === 429) {
+            const fb = p.fallbackModel && p.fallbackModel !== model ? models.indexOf(p.fallbackModel, started) : -1;
+            if (fb === -1) {
+              if (running === 0) return finish(reject, err);
+              started = models.length;
+              return;
+            }
+            started = fb;
+          }
+          if (started < models.length) launch();
+          else if (running === 0) finish(reject, err);
+        }
+      );
+    }
+    watch = setInterval(function () {
+      if (done || started >= models.length) return;
+      const quiet = Date.now() - lastSign;
+      if (quiet >= (streamed ? idleMs : firstTextMs)) {
+        console.error("[build-ai] generate quiet for " + quiet + "ms, starting a parallel attempt");
+        launch();
+      }
+    }, Math.max(20, Math.min(500, Math.floor(Math.min(firstTextMs, idleMs) / 3))));
+    if (watch.unref) watch.unref();
+    launch();
+  });
 }
 
 async function callProvider(p, userText) {
@@ -1004,7 +1078,7 @@ async function generateSite(root, info, ip, owner, onText) {
     "\nAccent colour to build the palette around: " + String((info && info.accent) || "#5eead4") +
     "\nCurrent year: " + new Date().getFullYear();
   try {
-    const out = await callGemini(p, GEN_SYSTEM, user, 32000, num("AI_GENERATE_TIMEOUT_MS", 110000), 0.7, onText);
+    const out = await hedgedGenerate(p, GEN_SYSTEM, user, 32000, num("AI_GENERATE_BUDGET_MS", 90000), 0.7, onText);
     const site = finalizeSite(out);
     if (lastFailure && lastFailure.provider === p.id) lastFailure = null;
     const pub = path.join(root, "public");

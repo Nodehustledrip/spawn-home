@@ -179,3 +179,81 @@ test("a stalled edit call is hedged by a second attempt instead of waiting it ou
   assert.ok(fs.readFileSync(path.join(root, "public", "index.html"), "utf8").includes("Lawns done right"));
   assert.equal(models[0], "gemini-test-flash");
 });
+
+function hang(opts) {
+  return new Promise(function (_res, rej) {
+    opts.signal.addEventListener("abort", function () { rej(Object.assign(new Error("aborted"), { name: "AbortError" })); });
+  });
+}
+function sseStream(payload, gapMs) {
+  const text = JSON.stringify(payload);
+  const pieces = [];
+  for (let i = 0; i < text.length; i += Math.ceil(text.length / 6)) pieces.push(text.slice(i, i + Math.ceil(text.length / 6)));
+  return {
+    ok: true,
+    status: 200,
+    body: (async function* () {
+      for (const t of pieces) {
+        await new Promise(function (r) { setTimeout(r, gapMs); });
+        yield Buffer.from("data: " + JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] }) + "\n\n");
+      }
+    })(),
+  };
+}
+
+test("a silent create stream is hedged by a parallel attempt instead of a 110s wait", async function () {
+  process.env.AI_GENERATE_FIRST_TEXT_MS = "60";
+  const root = scaffold();
+  const urls = [];
+  global.fetch = function (url, opts) {
+    urls.push(String(url));
+    if (urls.length === 1) return hang(opts);
+    return Promise.resolve(geminiOk({ reply: "Site", html: SITE_HTML, css: SITE_CSS }));
+  };
+  const events = [];
+  const t = Date.now();
+  const r = await buildai.generateSite(root, { name: "Cedar Lawn Care" }, "1.2.4.1", "g1", function (x, info) { events.push(x === null ? "reset" : "text"); });
+  delete process.env.AI_GENERATE_FIRST_TEXT_MS;
+  assert.equal(r.ok, true);
+  assert.ok(Date.now() - t < 2000);
+  assert.equal(urls.length, 2);
+  assert.ok(urls[0].includes(":streamGenerateContent"));
+  assert.ok(urls[1].includes(":generateContent"));
+  assert.deepEqual(events, []);
+  assert.ok(fs.readFileSync(path.join(root, "public/index.html"), "utf8").includes("Cedar Rapids"));
+});
+
+test("a create stream that keeps writing is not hedged", async function () {
+  process.env.AI_GENERATE_FIRST_TEXT_MS = "60";
+  process.env.AI_GENERATE_IDLE_MS = "60";
+  const root = scaffold();
+  let calls = 0;
+  global.fetch = function () {
+    calls += 1;
+    return Promise.resolve(sseStream({ reply: "Site", html: SITE_HTML, css: SITE_CSS }, 30));
+  };
+  let texts = 0;
+  const r = await buildai.generateSite(root, { name: "Cedar Lawn Care" }, "1.2.4.2", "g2", function (x) { if (x) texts += 1; });
+  delete process.env.AI_GENERATE_FIRST_TEXT_MS;
+  delete process.env.AI_GENERATE_IDLE_MS;
+  assert.equal(r.ok, true);
+  assert.equal(calls, 1);
+  assert.ok(texts >= 5);
+});
+
+test("a hung provider falls back to the template within the create budget", async function () {
+  process.env.AI_GENERATE_FIRST_TEXT_MS = "40";
+  process.env.AI_GENERATE_BUDGET_MS = "300";
+  const root = scaffold();
+  const before = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+  let calls = 0;
+  global.fetch = function (_url, opts) { calls += 1; return hang(opts); };
+  const t = Date.now();
+  const r = await buildai.generateSite(root, { name: "X" }, "1.2.4.3", "g3", function () {});
+  delete process.env.AI_GENERATE_FIRST_TEXT_MS;
+  delete process.env.AI_GENERATE_BUDGET_MS;
+  assert.deepEqual(r, { ok: false, reason: "timeout" });
+  assert.ok(Date.now() - t < 1500);
+  assert.equal(calls, 3);
+  assert.equal(fs.readFileSync(path.join(root, "public/index.html"), "utf8"), before);
+});
