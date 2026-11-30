@@ -209,6 +209,8 @@ CLEAN_PAGES.forEach(function (slug) {
   });
 });
 
+require("./papertrader").mount(app);
+
 /* Static assets: modest cache (no content hashes) + etag/last-mod revalidation */
 const STATIC_CACHE_EXT = new Set([
   ".css", ".js", ".png", ".ico", ".svg", ".jpg", ".jpeg", ".webp", ".woff", ".woff2", ".gif",

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Paper Trader is a Spawn app that scans freshly listed crypto pools and trades only simulated money, so you can see whether viral overnight bot results hold up." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:title" content="Paper Trader — Simulated new-pair scanner" />
+  <meta property="og:description" content="Scan fresh pools, apply visible filters, and trade fake money only. A Spawn app for checking viral overnight bot claims." />
+  <meta property="og:url" content="https://spawnapp.org/apps/paper-trader" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Spawn" />
+  <meta property="og:image" content="https://spawnapp.org/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Paper Trader — Simulated new-pair scanner" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Paper Trader — Simulated new-pair scanner" />
+  <meta name="twitter:description" content="Scan fresh pools, apply visible filters, and trade fake money only. A Spawn app for checking viral overnight bot claims." />
+  <meta name="twitter:image" content="https://spawnapp.org/og.png" />
+  <title>Paper Trader — Simulated new-pair scanner · Spawn</title>
+  <link rel="canonical" href="https://spawnapp.org/apps/paper-trader" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; background: #0a0a0b; color: #f2f0eb; }
+    .skip {
+      position: absolute !important; width: 1px !important; height: 1px !important;
+      padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important; clip-path: inset(50%) !important;
+      white-space: nowrap !important; border: 0 !important;
+    }
+    .skip:focus, .skip:focus-visible {
+      position: fixed !important; width: auto !important; height: auto !important;
+      margin: 0 !important; padding: 0.5rem 0.85rem !important; overflow: visible !important;
+      clip: auto !important; clip-path: none !important; white-space: normal !important;
+      z-index: 100 !important; top: 0.75rem !important; left: 0.75rem !important;
+      background: #d4a574 !important; color: #1a1208 !important; border-radius: 6px !important;
+    }
+  </style>
+  <link rel="preload" href="/styles.css" as="style" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/apps/paper-trader/app.css" />
+</head>
+<body class="page-paper">
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="paper-banner" role="note">
+    <strong>Paper trading — simulated, no real money.</strong>
+    No wallet, no keys, no orders.
+  </p>
+  <header class="topbar" data-nav>
+    <a class="mark" href="/" aria-label="Spawn home">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M7 11.2l2.8 2.8L15.2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="mark-word">Spawn</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link" href="/product">Product</a>
+      <a class="nav-link" href="/tour">Tour</a>
+      <a class="nav-link" href="/gallery">Gallery</a>
+      <a class="nav-link" href="/showcase">Showcase</a>
+      <a class="nav-link" href="/pricing">Pricing</a>
+      <a class="nav-link nav-cta" href="/build">Build</a>
+    </nav>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </header>
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <a href="/product">Product</a>
+    <a href="/tour">Tour</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/showcase">Showcase</a>
+    <a href="/build">Build an app</a>
+    <a href="/pricing">Pricing</a>
+    <span class="mobile-nav-label">More</span>
+    <a href="/why">Why</a>
+    <a href="/how">How it works</a>
+    <a href="/faq">FAQ</a>
+    <a href="/changelog">Changelog</a>
+    <a href="/privacy">Privacy</a>
+  </div>
+
+  <main id="main" class="paper-shell">
+    <header class="paper-hero">
+      <p class="paper-kicker">A Spawn app</p>
+      <h1>Paper Trader</h1>
+      <p class="paper-lead">
+        A simulated desk that scans freshly listed pools, keeps the filters in the open,
+        and “buys” only with fake money. Leave the page open and it marks positions
+        to market from live public prices — so you can see whether an overnight 67×
+        run is the rule, or a screenshot.
+      </p>
+      <div class="paper-status">
+        <span class="pill is-off" data-run-pill>Paused</span>
+        <span class="muted" data-poll-label>Polls every 15s while this page is open.</span>
+      </div>
+      <div class="paper-actions">
+        <button type="button" class="btn-solid" data-act="toggle">Start bot</button>
+        <button type="button" class="ghost-btn" data-act="scan">Scan now</button>
+        <button type="button" class="ghost-btn" data-act="reset" data-reset>Reset book</button>
+      </div>
+    </header>
+
+    <p class="err" data-error hidden></p>
+
+    <section class="stat-grid" aria-label="Book summary">
+      <div class="stat">
+        <span class="stat-label">Equity</span>
+        <span class="stat-value" data-stat="equity">$65.00</span>
+        <span class="stat-sub" data-stat="pnl">$0.00 (0%)</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Cash</span>
+        <span class="stat-value" data-stat="cash">$65.00</span>
+        <span class="stat-sub">Simulated USD</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Open P&amp;L</span>
+        <span class="stat-value" data-stat="openPnl">$0.00</span>
+        <span class="stat-sub" data-stat="openCount">0 positions</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Realized P&amp;L</span>
+        <span class="stat-value" data-stat="realized">$0.00</span>
+        <span class="stat-sub" data-stat="trades">0 closed trades</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Win rate</span>
+        <span class="stat-value" data-stat="winRate">—</span>
+        <span class="stat-sub" data-stat="wl">0 wins · 0 losses</span>
+      </div>
+    </section>
+
+    <div class="paper-grid">
+      <aside class="panel paper-filters" aria-labelledby="filters-h">
+        <details class="filters-details" data-filters-wrap open>
+        <summary>
+          <h2 id="filters-h">Filters</h2>
+          <p class="muted">Applied to every scan.</p>
+        </summary>
+        <form data-filters class="filter-grid" onsubmit="return false;">
+          <div class="filter">
+            <label for="f-liq">Min liquidity</label>
+            <div class="row">
+              <input id="f-liq" name="minLiquidity" type="number" inputmode="decimal" min="0" step="100" value="8000" />
+              <span class="unit">USD</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-maxliq">Max liquidity</label>
+            <div class="row">
+              <input id="f-maxliq" name="maxLiquidity" type="number" inputmode="decimal" min="0" step="1000" value="5000000" />
+              <span class="unit">USD</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-vol">Min volume (1h)</label>
+            <div class="row">
+              <input id="f-vol" name="minVolume" type="number" inputmode="decimal" min="0" step="100" value="2000" />
+              <span class="unit">USD</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-minage">Min age</label>
+            <div class="row">
+              <input id="f-minage" name="minAgeMin" type="number" inputmode="numeric" min="0" step="1" value="5" />
+              <span class="unit">min</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-maxage">Max age</label>
+            <div class="row">
+              <input id="f-maxage" name="maxAgeMin" type="number" inputmode="numeric" min="1" step="1" value="1440" />
+              <span class="unit">min</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-bs">Min buy/sell ratio</label>
+            <div class="row">
+              <input id="f-bs" name="minBuySell" type="number" inputmode="decimal" min="0" step="0.1" value="1.1" />
+              <span class="unit">×</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-chg">Min 1h price change</label>
+            <div class="row">
+              <input id="f-chg" name="minPriceChange" type="number" inputmode="decimal" step="1" value="0" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-size">Position size</label>
+            <div class="row">
+              <input id="f-size" name="positionSize" type="number" inputmode="decimal" min="1" step="1" value="10" />
+              <span class="unit">USD</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-tp">Take profit</label>
+            <div class="row">
+              <input id="f-tp" name="takeProfitPct" type="number" inputmode="decimal" min="1" step="1" value="50" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-sl">Stop loss</label>
+            <div class="row">
+              <input id="f-sl" name="stopLossPct" type="number" inputmode="decimal" min="1" max="95" step="1" value="25" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-hold">Max hold</label>
+            <div class="row">
+              <input id="f-hold" name="maxHoldMin" type="number" inputmode="numeric" min="0.1" step="1" value="240" />
+              <span class="unit">min</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-fee">Fee each way</label>
+            <div class="row">
+              <input id="f-fee" name="feePct" type="number" inputmode="decimal" min="0" step="0.1" value="1" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="filter">
+            <label for="f-slip">Slippage each way</label>
+            <div class="row">
+              <input id="f-slip" name="slippagePct" type="number" inputmode="decimal" min="0" step="0.1" value="1" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <label class="check">
+            <input id="f-majors" name="skipMajors" type="checkbox" checked />
+            Skip major bases (ETH, SOL, stables)
+          </label>
+        </form>
+        <div class="start-bal">
+          <label for="f-start">Starting balance (applies on reset)</label>
+          <div class="row">
+            <input id="f-start" name="startBalance" type="number" inputmode="decimal" min="1" step="1" value="65" />
+            <button type="button" class="ghost-btn" data-act="apply-start">Use next reset</button>
+          </div>
+        </div>
+        <p class="hint">Defaults are conservative on purpose. Most brand-new pools will fail them — that is the point. Max liquidity (0 = no cap) and skipping major bases keeps the scan on new small coins, not a fresh WETH pool.</p>
+        </details>
+      </aside>
+
+      <div class="paper-main stack">
+        <section class="panel" aria-labelledby="scan-h">
+          <div class="panel-head">
+            <h2 id="scan-h">Scanner</h2>
+            <p class="muted" data-scan-time>Waiting for the first scan.</p>
+          </div>
+          <p class="scan-counts" data-scan-counts>
+            <span><strong data-scanned>0</strong> fresh pairs scanned</span>
+            <span><strong data-passed>0</strong> passed filters</span>
+          </p>
+          <div class="table-wrap" data-scan-table></div>
+        </section>
+
+        <section class="panel" aria-labelledby="pos-h">
+          <div class="panel-head">
+            <h2 id="pos-h">Open positions</h2>
+            <p class="muted">Marked to live mid prices, after the modeled fee and slippage on entry.</p>
+          </div>
+          <div data-positions></div>
+        </section>
+
+        <section class="panel" aria-labelledby="chart-h">
+          <div class="panel-head">
+            <h2 id="chart-h">Equity curve</h2>
+            <p class="muted">Simulated book, this browser only.</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas data-chart width="800" height="240" aria-label="Equity over time"></canvas>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="log-h">
+          <div class="panel-head">
+            <h2 id="log-h">Trade log</h2>
+            <p class="muted">Closed simulated trades.</p>
+          </div>
+          <div data-log></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel honest" aria-labelledby="honest-h">
+      <h2 id="honest-h">How this works — and why the viral numbers mislead</h2>
+      <p>
+        The bot watches public pool data (GeckoTerminal new pools, with DexScreener as a
+        quote fallback), keeps pairs that pass the filters above, and opens a fixed-size
+        simulated position. It exits on take-profit, stop-loss, or max hold time. A 1%
+        fee and 1% slippage are applied each way by default, which is still generous
+        on a thin pool. The book lives in this browser and keeps running only while
+        the page is open.
+      </p>
+      <p>
+        A post that shows $65 turning into thousands overnight is usually one lucky
+        path — or a cropped recording. New-pair feeds are full of names that later
+        disappear (rugs, abandoned liquidity, honeypots). Filters that “caught” a
+        winner in hindsight would have also rejected many of the same setups, or
+        included dozens of losers that never make the screenshot (survivorship).
+        On a pool with a few thousand dollars of liquidity, the printed price can
+        move 50% while a $10 sale barely fills. This desk will not match a highlight
+        reel, and that is useful information.
+      </p>
+      <p>
+        Data from the public
+        <a href="https://www.geckoterminal.com/" rel="noopener noreferrer">GeckoTerminal</a>
+        and
+        <a href="https://dexscreener.com/" rel="noopener noreferrer">DexScreener</a>
+        APIs. Nothing here places an order, connects a wallet, or sends you to a swap.
+      </p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year></span> Spawn</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="/product">Product</a>
+      <a href="/tour">Tour</a>
+      <a href="/gallery">Gallery</a>
+      <a href="/showcase">Showcase</a>
+      <a href="/how">How it works</a>
+      <a href="/why">Why</a>
+      <a href="/faq">FAQ</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/refund">Refunds</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </footer>
+
+  <script src="/apps/paper-trader/engine.js"></script>
+  <script src="/apps/paper-trader/app.js"></script>
+  <script src="/analytics.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
