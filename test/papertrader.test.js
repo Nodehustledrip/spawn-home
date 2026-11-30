@@ -5,6 +5,7 @@ const {
   pairPasses,
   applyFilters,
   normalizeGeckoPool,
+  normalizeDexPair,
   parseFilters,
   parsePairIds,
   DEFAULT_FILTERS,
@@ -183,4 +184,28 @@ test("rejects major bases and oversized liquidity when those filters are on", ()
   assert.equal(pairPasses(ok, DEFAULT_FILTERS), true);
   const allow = Object.assign({}, DEFAULT_FILTERS, { skipMajors: false, maxLiquidity: 0 });
   assert.equal(pairPasses(weth, allow), true);
+});
+
+test("normalizeDexPair maps a DexScreener pair", () => {
+  const now = Date.now();
+  const p = normalizeDexPair({
+    chainId: "solana",
+    dexId: "pumpfun",
+    pairAddress: "Pair111111111111111111111111111111111111",
+    baseToken: { address: "Base111", name: "Test Token", symbol: "TEST" },
+    quoteToken: { address: "So111", name: "Wrapped SOL", symbol: "SOL" },
+    priceUsd: "0.02",
+    txns: { h1: { buys: 12, sells: 4 } },
+    volume: { h1: 3000, h24: 9000 },
+    priceChange: { h1: 15, h24: 15 },
+    liquidity: { usd: 12000 },
+    pairCreatedAt: now - 20 * 60000,
+    fdv: 40000,
+  }, now);
+  assert.equal(p.chain, "solana");
+  assert.equal(p.baseSymbol, "TEST");
+  assert.equal(p.liquidityUsd, 12000);
+  assert.equal(p.volumeUsd, 3000);
+  assert.equal(p.buySellRatio, 3);
+  assert.ok(p.ageMin > 19 && p.ageMin < 21);
 });

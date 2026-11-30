@@ -10,7 +10,8 @@ const path = require("path");
 const UA =
   "SpawnPaperTrader/1.0 (https://spawnapp.org/apps/paper-trader; paper-trading simulator, no commercial use)";
 const FETCH_MS = 8000;
-const SCAN_TTL_MS = 25 * 1000;
+const SCAN_TTL_MS = 60 * 1000;
+const STALE_TTL_MS = 15 * 60 * 1000;
 const QUOTE_TTL_MS = 10 * 1000;
 const RATE = { windowMs: 60 * 1000, max: 30 };
 
@@ -182,7 +183,89 @@ function normalizeGeckoPool(row, includedTokens, chain, nowMs) {
   };
 }
 
+function normalizeDexPair(pair, nowMs) {
+  if (!pair || !pair.pairAddress) return null;
+  const chain = CHAIN_BY_DEX.get(pair.chainId) || CHAIN_BY_ANY.get(String(pair.chainId || "").toLowerCase());
+  if (!chain) return null;
+  const address = String(pair.pairAddress);
+  const base = pair.baseToken || {};
+  const quote = pair.quoteToken || {};
+  const createdAt = num(pair.pairCreatedAt);
+  const ageMin = createdAt != null ? (nowMs - createdAt) / 60000 : null;
+  const txWin = (pair.txns && (pair.txns.h1 || pair.txns.m5 || pair.txns.h24 || pair.txns.h6)) || {};
+  const buys = num(txWin.buys) || 0;
+  const sells = num(txWin.sells) || 0;
+  const buySellRatio = sells > 0 ? buys / sells : buys > 0 ? 99 : 0;
+  const volumeH1 = pair.volume ? num(pair.volume.h1) : null;
+  const volumeH24 = pair.volume ? num(pair.volume.h24) : null;
+  const ch = pair.priceChange || {};
+  const name = (base.symbol && quote.symbol) ? (base.symbol + " / " + quote.symbol) : (base.symbol || "");
+  return {
+    id: chain.dex + ":" + address,
+    chain: chain.dex,
+    geckoChain: chain.gecko,
+    chainLabel: chain.label,
+    address: address,
+    dexId: String(pair.dexId || ""),
+    name: name,
+    baseSymbol: String(base.symbol || ""),
+    baseName: String(base.name || ""),
+    baseAddress: String(base.address || ""),
+    quoteSymbol: String(quote.symbol || ""),
+    priceUsd: num(pair.priceUsd),
+    liquidityUsd: pair.liquidity ? num(pair.liquidity.usd) : null,
+    volumeUsd: volumeH1 != null ? volumeH1 : volumeH24,
+    volumeH1: volumeH1,
+    volumeH24: volumeH24,
+    priceChangeM5: num(ch.m5),
+    priceChangeH1: num(ch.h1),
+    priceChangeH24: num(ch.h24),
+    buys: buys,
+    sells: sells,
+    buySellRatio: buySellRatio,
+    createdAt: createdAt != null ? new Date(createdAt).toISOString() : null,
+    ageMin: ageMin,
+    fdvUsd: num(pair.fdv),
+  };
+}
+
+async function fetchDexFallback() {
+  const profiles = await fetchJson("https://api.dexscreener.com/token-profiles/latest/v1");
+  const list = Array.isArray(profiles) ? profiles : [];
+  const byChain = new Map();
+  list.forEach(function (p) {
+    const chain = CHAIN_BY_DEX.get(p.chainId) || CHAIN_BY_ANY.get(String(p.chainId || "").toLowerCase());
+    if (!chain || !p.tokenAddress) return;
+    if (!byChain.has(chain.dex)) byChain.set(chain.dex, { chain: chain, addrs: [] });
+    const bucket = byChain.get(chain.dex);
+    if (bucket.addrs.indexOf(p.tokenAddress) === -1 && bucket.addrs.length < 30) bucket.addrs.push(p.tokenAddress);
+  });
+  const nowMs = Date.now();
+  const pairs = [];
+  const tasks = [];
+  byChain.forEach(function (bucket) {
+    const url =
+      "https://api.dexscreener.com/tokens/v1/" +
+      encodeURIComponent(bucket.chain.dex) +
+      "/" +
+      bucket.addrs.map(encodeURIComponent).join(",");
+    tasks.push(
+      fetchJson(url)
+        .then(function (rows) {
+          (Array.isArray(rows) ? rows : []).forEach(function (row) {
+            const p = normalizeDexPair(row, nowMs);
+            if (p) pairs.push(p);
+          });
+        })
+        .catch(function () { /* fallback is best-effort */ })
+    );
+  });
+  await Promise.all(tasks);
+  return pairs;
+}
+
 function pairPasses(pair, filters) {
+
   if (!pair) return false;
   if (!(num(pair.priceUsd) > 0)) return false;
   if (num(pair.liquidityUsd) == null || pair.liquidityUsd < filters.minLiquidity) return false;
@@ -250,35 +333,53 @@ async function fetchNewPools(chain) {
   return pairs;
 }
 
+function rememberScan(key, pairs) {
+  scanCache.at = Date.now();
+  scanCache.key = key;
+  scanCache.raw = pairs;
+}
+
 async function loadScan(chains) {
   const key = chains
     .map(function (c) {
       return c.gecko;
     })
     .join(",");
-  if (scanCache.raw && scanCache.key === key && Date.now() - scanCache.at < SCAN_TTL_MS) {
+  const now = Date.now();
+  if (scanCache.raw && scanCache.key === key && now - scanCache.at < SCAN_TTL_MS) {
     return { pairs: scanCache.raw, cached: true, fetchedAt: new Date(scanCache.at).toISOString() };
   }
   const results = await Promise.allSettled(chains.map(fetchNewPools));
   const pairs = [];
   const errors = [];
   const seen = new Set();
+  function addAll(list) {
+    (list || []).forEach(function (p) {
+      if (!p || seen.has(p.id)) return;
+      seen.add(p.id);
+      pairs.push(p);
+    });
+  }
   results.forEach(function (r, i) {
-    if (r.status === "fulfilled") {
-      r.value.forEach(function (p) {
-        if (seen.has(p.id)) return;
-        seen.add(p.id);
-        pairs.push(p);
-      });
-    } else {
-      errors.push({ chain: chains[i].dex, error: (r.reason && r.reason.message) || "failed" });
-    }
+    if (r.status === "fulfilled") addAll(r.value);
+    else errors.push({ chain: chains[i].dex, error: (r.reason && r.reason.message) || "failed" });
   });
-  // Only cache a successful (or partial) payload so a total outage can retry immediately.
+  if (errors.length || !pairs.length) {
+    try { addAll(await fetchDexFallback()); }
+    catch (err) { errors.push({ chain: "dexscreener", error: (err && err.message) || "failed" }); }
+  }
   if (pairs.length) {
-    scanCache.at = Date.now();
-    scanCache.key = key;
-    scanCache.raw = pairs;
+    rememberScan(key, pairs);
+    return { pairs: pairs, cached: false, fetchedAt: nowIso(), errors: errors };
+  }
+  if (scanCache.raw && scanCache.key === key && now - scanCache.at < STALE_TTL_MS) {
+    return {
+      pairs: scanCache.raw,
+      cached: true,
+      stale: true,
+      fetchedAt: new Date(scanCache.at).toISOString(),
+      errors: errors,
+    };
   }
   return { pairs: pairs, cached: false, fetchedAt: nowIso(), errors: errors };
 }
@@ -490,6 +591,7 @@ module.exports = {
   pairPasses,
   applyFilters,
   normalizeGeckoPool,
+  normalizeDexPair,
   parseFilters,
   parsePairIds,
   DEFAULT_FILTERS,
