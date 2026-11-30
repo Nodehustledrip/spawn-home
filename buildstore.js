@@ -181,6 +181,7 @@ function init() {
         );
         await pool.query("CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions (user_id)");
         await pool.query("CREATE TABLE IF NOT EXISTS waitlist (email TEXT PRIMARY KEY, source TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
+        await pool.query("CREATE TABLE IF NOT EXISTS websites_leads (id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, business TEXT, current_site TEXT, message TEXT, source TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
         /* Tier support: plan is 'free' | 'pro' | 'elite'; plan_price_id records the Stripe price behind it. */
         await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_price_id TEXT");
         ready = true;

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Brian’s remote web studio on Spawn. A five-page site for your business, $399–$499 USD, live in about a week. $49/month care. Pay by Zelle, Venmo, cash, or check." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:title" content="Brian’s Studio — Websites for small businesses" />
+  <meta property="og:description" content="A remote studio on Spawn. Five-page sites for $399–$499 USD, live in about a week, plus a $49/month care plan." />
+  <meta property="og:url" content="https://spawnapp.org/websites" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Spawn" />
+  <meta property="og:image" content="https://spawnapp.org/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Brian’s Studio — Websites for small businesses" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Brian’s Studio — Websites for small businesses" />
+  <meta name="twitter:description" content="A remote studio on Spawn. Five-page sites for $399–$499 USD, live in about a week, plus a $49/month care plan." />
+  <meta name="twitter:image" content="https://spawnapp.org/og.png" />
+  <title>Brian’s Studio — Websites for small businesses</title>
+  <link rel="canonical" href="https://spawnapp.org/websites" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; background: #0a0a0b; color: #f2f0eb; }
+    .skip {
+      position: absolute !important; width: 1px !important; height: 1px !important;
+      padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important; clip-path: inset(50%) !important;
+      white-space: nowrap !important; border: 0 !important;
+    }
+    .skip:focus, .skip:focus-visible {
+      position: fixed !important; width: auto !important; height: auto !important;
+      margin: 0 !important; padding: 0.5rem 0.85rem !important; overflow: visible !important;
+      clip: auto !important; clip-path: none !important; white-space: normal !important;
+      z-index: 100 !important; top: 0.75rem !important; left: 0.75rem !important;
+      background: #d4a574 !important; color: #1a1208 !important; border-radius: 6px !important;
+    }
+    .studio {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 5.5rem;
+    }
+    .studio-hero { max-width: 38rem; padding: 1.4rem 0 2.2rem; }
+    .studio-hero h1 {
+      margin: 0.35rem 0 0.85rem;
+      font-size: clamp(2.05rem, 8vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 650;
+    }
+    .studio-hero .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.55;
+      max-width: 36rem;
+    }
+    .studio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.4rem;
+    }
+    .studio-meta {
+      margin: 1.15rem 0 0;
+      color: var(--dim);
+      font-size: 0.88rem;
+    }
+    .studio-grid {
+      display: grid;
+      gap: 0.9rem;
+      margin: 0 0 2.4rem;
+    }
+    @media (min-width: 720px) {
+      .studio-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .studio-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .studio-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 1.15rem 1.15rem 1.2rem;
+      box-shadow: var(--inset);
+    }
+    .studio-card.featured { border-color: rgba(212, 165, 116, 0.35); }
+    .studio-card h3 { margin: 0 0 0.35rem; font-size: 1.12rem; letter-spacing: -0.02em; }
+    .studio-price {
+      margin: 0 0 0.7rem;
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+    }
+    .studio-card p, .studio-card li { color: var(--muted); font-size: 0.95rem; }
+    .studio-card ul { margin: 0; padding: 0 0 0 1.1rem; display: grid; gap: 0.35rem; }
+    .studio-kicker { margin: 0 0 0.85rem; }
+    .studio-block { margin: 0 0 2.6rem; }
+    .studio-block h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.45rem;
+      letter-spacing: -0.03em;
+    }
+    .studio-note { margin: 0.8rem 0 0; color: var(--dim); font-size: 0.9rem; }
+    .work-link {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .work-link strong { font-weight: 600; letter-spacing: -0.01em; }
+    .work-link span { color: var(--muted); font-size: 0.9rem; }
+    .work-link em { font-style: normal; color: var(--dim); font-size: 0.8rem; }
+    .work-link:hover strong { color: var(--accent); }
+    .studio-steps { display: grid; gap: 0.9rem; }
+    @media (min-width: 720px) { .studio-steps { grid-template-columns: repeat(3, 1fr); } }
+    .studio-step { padding: 0; }
+    .studio-step .n {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 0.8rem;
+      margin: 0 0 0.4rem;
+    }
+    .studio-form { display: grid; gap: 0.55rem; }
+    .studio-form label { font-size: 0.88rem; color: var(--muted); }
+    .studio-form input, .studio-form textarea {
+      background: #0a0a0b;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 8px;
+      color: #f2f0eb;
+      padding: 0.7rem 0.75rem;
+      font: inherit;
+      font-size: 1rem;
+      width: 100%;
+    }
+    .studio-form textarea { resize: vertical; min-height: 120px; }
+    .studio-form button { justify-self: start; margin-top: 0.35rem; }
+    .studio-form .hp-field {
+      position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0;
+    }
+    .studio-form-note { margin: 0.15rem 0 0; min-height: 1.2em; font-size: 0.9rem; color: #a8a49c; }
+    .studio-form-note.is-error { color: #f0a08a; }
+    .studio-form-note.is-ok { color: #7ee2b8; }
+    .studio-fine { margin-top: 0.85rem; font-size: 0.88rem; color: #a8a49c; }
+    .studio-dock {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 20;
+      padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+      background: rgba(10,10,11,0.92);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .studio-dock .btn-solid { width: 100%; }
+    @media (max-width: 719px) {
+      .studio-dock { display: block; }
+      .studio { padding-bottom: 6.2rem; }
+    }
+  </style>
+  <link rel="preload" href="/styles.css" as="style" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://spawnapp.org/#org",
+      "name": "Spawn",
+      "url": "https://spawnapp.org/"
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://spawnapp.org/websites#studio",
+      "name": "Brian’s Studio",
+      "url": "https://spawnapp.org/websites",
+      "description": "Remote website design for small businesses. Five-page sites from $399 USD, plus a $49 per month care plan.",
+      "priceRange": "$399-$499",
+      "currenciesAccepted": "USD",
+      "areaServed": "Worldwide",
+      "parentOrganization": { "@id": "https://spawnapp.org/#org" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://spawnapp.org/websites#webpage",
+      "url": "https://spawnapp.org/websites",
+      "name": "Brian’s Studio — Websites for small businesses",
+      "isPartOf": { "@id": "https://spawnapp.org/#website" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar" data-nav>
+    <a class="mark" href="/" aria-label="Spawn home">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M7 11.2l2.8 2.8L15.2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="mark-word">Spawn</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link" href="/product">Product</a>
+      <a class="nav-link" href="/tour">Tour</a>
+      <a class="nav-link" href="/gallery">Gallery</a>
+      <a class="nav-link" href="/showcase">Showcase</a>
+      <a class="nav-link" href="/pricing">Pricing</a>
+      <a class="nav-link nav-cta" href="/build">Build</a>
+    </nav>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </header>
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <a href="/product">Product</a>
+    <a href="/tour">Tour</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/showcase">Showcase</a>
+    <a href="/build">Build an app</a>
+    <a href="/pricing">Pricing</a>
+    <span class="mobile-nav-label">More</span>
+    <a href="/websites">Brian’s Studio</a>
+    <a href="/why">Why</a>
+    <a href="/how">How it works</a>
+    <a href="/faq">FAQ</a>
+    <a href="/changelog">Changelog</a>
+    <a href="/privacy">Privacy</a>
+  </div>
+
+  <main id="main" class="studio">
+    <header class="studio-hero">
+      <p class="kicker studio-kicker">Brian’s Studio on Spawn</p>
+      <h1>A real website for your business, built remotely.</h1>
+      <p class="lead">I’m Brian. I design and ship simple, mobile-ready sites for shops, trades, and local services — from anywhere in the world. Prices are in USD. You can work with me in English, wherever you are.</p>
+      <div class="studio-actions">
+        <a class="btn-solid" href="#inquiry">Request a site</a>
+        <a class="btn-ghost-gold" href="#work">See work I’ve shipped</a>
+      </div>
+      <p class="studio-meta">Five pages · about one week · half to start, half when you approve</p>
+    </header>
+
+    <section class="studio-block" aria-labelledby="offer-h">
+      <h2 id="offer-h">The offer</h2>
+      <div class="studio-grid cols-3">
+        <article class="studio-card featured">
+          <h3>Neighborhood Site</h3>
+          <p class="studio-price">$399 USD</p>
+          <ul>
+            <li>Five pages: Home, About, Services, Photos or menu, and Contact</li>
+            <li>Built for phones first, with click-to-call and a map</li>
+            <li>Your real hours, services, and photos</li>
+          </ul>
+        </article>
+        <article class="studio-card">
+          <h3>Site Plus</h3>
+          <p class="studio-price">$499 USD</p>
+          <ul>
+            <li>Everything in Neighborhood Site</li>
+            <li>A booking page, or extra pages if you need them</li>
+            <li>Better when customers need to reserve a time</li>
+          </ul>
+        </article>
+        <article class="studio-card">
+          <h3>Care plan</h3>
+          <p class="studio-price">$49 USD/mo</p>
+          <ul>
+            <li>Month to month, cancel anytime</li>
+            <li>Uptime, backups, and small copy or hour updates</li>
+            <li>So the site stays current after launch</li>
+          </ul>
+        </article>
+      </div>
+      <p class="studio-note">Add-ons, as estimates: a booking page +$100, extra pages +$50 each. I don’t build custom software or payment-heavy stores at these prices. Pay in USD by Zelle, Venmo, cash, or check. If you already have a domain, you keep it and point it when the site is ready. If you don’t, we can launch on a free subdomain first — you buy any new domain on your own account.</p>
+    </section>
+
+    <section class="studio-block" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <div class="studio-steps">
+        <article class="studio-card studio-step">
+          <p class="n">01</p>
+          <h3>Send a note</h3>
+          <p>Tell me about the business and what’s missing online. I’ll reply by email.</p>
+        </article>
+        <article class="studio-card studio-step">
+          <p class="n">02</p>
+          <h3>Look at a homepage draft</h3>
+          <p>If it’s a fit, I’ll sketch a homepage for you to review, at no charge to look.</p>
+        </article>
+        <article class="studio-card studio-step">
+          <p class="n">03</p>
+          <h3>Live in about a week</h3>
+          <p>Half the fee starts the work. The rest is due when you approve the live site.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="studio-block" id="work" aria-labelledby="work-h">
+      <h2 id="work-h">Work I’ve shipped</h2>
+      <p class="studio-note" style="margin-top:0;margin-bottom:0.9rem">These are live sites I built or published. They are my own products and example sites — not a list of client case studies or results.</p>
+      <div class="studio-grid cols-2">
+        <a class="studio-card work-link" href="https://spawnapp.org" rel="noopener">
+          <strong>Spawn</strong>
+          <span>The website builder this studio runs on</span>
+          <em>spawnapp.org</em>
+        </a>
+        <a class="studio-card work-link" href="https://degensocial.org" rel="noopener">
+          <strong>Degen Social</strong>
+          <span>Social and content tools</span>
+          <em>degensocial.org</em>
+        </a>
+        <a class="studio-card work-link" href="https://meridianbroadcast.com" rel="noopener">
+          <strong>Meridian</strong>
+          <span>Live news coverage</span>
+          <em>meridianbroadcast.com</em>
+        </a>
+        <a class="studio-card work-link" href="https://makersshelf.com" rel="noopener">
+          <strong>MakerShelf</strong>
+          <span>Creator kits and digital products</span>
+          <em>makersshelf.com</em>
+        </a>
+        <a class="studio-card work-link" href="https://joyfullinteractions.com" rel="noopener">
+          <strong>Bloom</strong>
+          <span>Mood tracking, journaling, and breathing</span>
+          <em>joyfullinteractions.com</em>
+        </a>
+        <a class="studio-card work-link" href="https://divinegateway.net" rel="noopener">
+          <strong>Divine Sanctuary</strong>
+          <span>Scripture, prayer, and sacred texts</span>
+          <em>divinegateway.net</em>
+        </a>
+        <a class="studio-card work-link" href="https://studio-folio.spawnapp.org" rel="noopener">
+          <strong>Folio</strong>
+          <span>Example: an independent design studio</span>
+          <em>studio-folio.spawnapp.org</em>
+        </a>
+        <a class="studio-card work-link" href="https://glow-booking.spawnapp.org" rel="noopener">
+          <strong>Glow Studio</strong>
+          <span>Example: appointment booking for a salon</span>
+          <em>glow-booking.spawnapp.org</em>
+        </a>
+        <a class="studio-card work-link" href="https://ember-oak.spawnapp.org" rel="noopener">
+          <strong>Ember &amp; Oak</strong>
+          <span>Example: a restaurant site</span>
+          <em>ember-oak.spawnapp.org</em>
+        </a>
+        <a class="studio-card work-link" href="https://book-a-slot.spawnapp.org" rel="noopener">
+          <strong>Fade Theory</strong>
+          <span>Example: a barber booking page</span>
+          <em>book-a-slot.spawnapp.org</em>
+        </a>
+        <a class="studio-card work-link" href="https://shop-template.spawnapp.org" rel="noopener">
+          <strong>Fern &amp; Fold</strong>
+          <span>Example: a small shop for handmade goods</span>
+          <em>shop-template.spawnapp.org</em>
+        </a>
+        <a class="studio-card work-link" href="https://members-club.spawnapp.org" rel="noopener">
+          <strong>The Crumb Club</strong>
+          <span>Example: a simple membership or class site</span>
+          <em>members-club.spawnapp.org</em>
+        </a>
+      </div>
+    </section>
+
+    <section class="studio-block" id="inquiry" aria-labelledby="inquiry-h">
+      <h2 id="inquiry-h">Request a site</h2>
+      <div class="studio-card" style="max-width:36rem">
+        <form class="studio-form" data-studio-form novalidate>
+          <label for="st-name">Your name</label>
+          <input id="st-name" name="name" type="text" maxlength="120" autocomplete="name" />
+          <label for="st-email">Email</label>
+          <input id="st-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@business.com" />
+          <label for="st-biz">Business name</label>
+          <input id="st-biz" name="business" type="text" maxlength="160" autocomplete="organization" />
+          <label for="st-site">Current site, if you have one (optional)</label>
+          <input id="st-site" name="current_site" type="text" maxlength="240" inputmode="url" placeholder="https://" />
+          <label for="st-msg">What’s going on with the site, or what you need</label>
+          <textarea id="st-msg" name="message" required maxlength="4000" placeholder="A sentence or two is enough."></textarea>
+          <input class="hp-field" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input class="hp-field" type="text" name="url" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button type="submit" class="btn-solid" data-studio-submit>Send to Brian</button>
+          <p class="studio-form-note" data-studio-note></p>
+        </form>
+        <p class="studio-fine">This form is stored so I can reply. It does not send an automated email, and I don’t sell this information. See <a href="/privacy">Privacy</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="studio-dock" aria-hidden="false">
+    <a class="btn-solid" href="#inquiry">Request a site — $399 USD</a>
+  </div>
+
+  <footer class="foot">
+    <span>© <span data-year></span> Spawn</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="/product">Product</a>
+      <a href="/tour">Tour</a>
+      <a href="/gallery">Gallery</a>
+      <a href="/showcase">Showcase</a>
+      <a href="/how">How it works</a>
+      <a href="/why">Why</a>
+      <a href="/faq">FAQ</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/websites">Brian’s Studio</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/refund">Refunds</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </footer>
+
+  <script src="/analytics.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script>
+  (function () {
+    var f = document.querySelector("[data-studio-form]"); if (!f) return;
+    var note = document.querySelector("[data-studio-note]");
+    var btn = document.querySelector("[data-studio-submit]");
+    function say(m, k) { note.textContent = m; note.className = "studio-form-note" + (k ? " is-" + k : ""); }
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var d = {
+        name: f.name.value.trim(),
+        email: f.email.value.trim(),
+        business: f.business.value.trim(),
+        current_site: f.current_site.value.trim(),
+        message: f.message.value.trim(),
+        company: f.company.value,
+        url: f.url.value,
+        source: "websites"
+      };
+      if (!/^\S+@\S+\.\S+$/.test(d.email)) return say("Enter your email so I can reply.", "error");
+      if (d.message.length < 5) return say("Add a short message about the business.", "error");
+      btn.disabled = true; say("Saving…");
+      fetch("/api/websites-leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          if (j && j.ok) {
+            f.reset();
+            say("Saved. I’ll get back to you by email.", "ok");
+            if (window.spawnTrack) window.spawnTrack("websites_lead_sent");
+          } else say((j && j.error) || "Couldn’t save — try again in a minute.", "error");
+        })
+        .catch(function () { say("Network error — try again.", "error"); })
+        .then(function () { btn.disabled = false; });
+    });
+  })();
+  </script>
+</body>
+</html>

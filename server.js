@@ -178,7 +178,7 @@ require("./gallery").mount(app, { isAdmin: function (req) { return checkWaitlist
 app.get("/gallery.html", function (_req, res) { res.redirect(301, "/gallery"); });
 
 /* Clean marketing URLs: /how → how.html; /how.html → 301 /how */
-const CLEAN_PAGES = ["how", "account", "product", "access", "privacy", "pricing", "terms", "refund", "faq", "changelog", "tour", "showcase", "why", "build", "signin", "contact", "404"];
+const CLEAN_PAGES = ["how", "account", "product", "access", "privacy", "pricing", "terms", "refund", "faq", "changelog", "tour", "showcase", "why", "build", "signin", "contact", "websites", "404"];
 const CLEAN_SET = new Set(CLEAN_PAGES);
 
 /* Trailing slash → canonical (must run before page routes; Express non-strict
@@ -186,7 +186,7 @@ const CLEAN_SET = new Set(CLEAN_PAGES);
 app.use(function (req, res, next) {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   const pathOnly = (req.path || "").split("?")[0];
-  const m = pathOnly.match(/^\/(how|product|access|privacy|pricing|terms|refund|faq|changelog|tour|showcase|why|build|signin|contact|404)\/$/);
+  const m = pathOnly.match(/^\/(how|product|access|privacy|pricing|terms|refund|faq|changelog|tour|showcase|why|build|signin|contact|websites|404)\/$/);
   if (m && CLEAN_SET.has(m[1])) {
     return res.redirect(301, "/" + m[1]);
   }
@@ -210,6 +210,8 @@ CLEAN_PAGES.forEach(function (slug) {
 });
 
 require("./papertrader").mount(app);
+require("./websites").mount(app, { getPool: function () { return builds.store.getPool(); }, isAdmin: checkWaitlistAdmin, posthogKey: POSTHOG_KEY, posthogHost: POSTHOG_HOST, dataDir: DATA_DIR });
+
 
 /* Static assets: modest cache (no content hashes) + etag/last-mod revalidation */
 const STATIC_CACHE_EXT = new Set([

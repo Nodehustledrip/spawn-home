@@ -154,6 +154,7 @@
       </ul>
       <nav class="privacy-jump" aria-label="Privacy sections">
         <a href="#waitlist">Waitlist</a>
+        <a href="#websites-inquiries">Studio inquiries</a>
         <a href="#analytics">Analytics</a>
         <a href="#errors">Errors</a>
         <a href="#apps">Your apps</a>
@@ -177,6 +178,20 @@
           We use that address for Pro launch updates only — not a
           newsletter drip, not a sales sequence. If you already signed up, a
           duplicate submit is ignored.
+        </p>
+      </div>
+    </section>
+
+    <section class="privacy-section" id="websites-inquiries" aria-labelledby="privacy-websites-h">
+      <h2 id="privacy-websites-h" class="privacy-section-title">Website-studio inquiries</h2>
+      <div class="privacy-card">
+        <p>
+          If you request a site from <a href="/websites">/websites</a>, the
+          note (your name, email, business, optional current site, and message)
+          is sent to <code>POST /api/websites-leads</code> and stored in our
+          own database so Brian can reply. PostHog only receives an anonymous
+          <code>websites_lead</code> count with a random id &mdash; never your
+          email or message. This form does not send email.
         </p>
       </div>
     </section>
