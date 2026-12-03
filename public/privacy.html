@@ -143,17 +143,18 @@
       <p class="kicker">Privacy</p>
       <h1>What we collect. What we don’t.</h1>
       <p class="lead">
-        Plain disclosure for spawnapp.org — launch-list email, site analytics,
-        error reports, and (for Pro, once launched) payments and email sign-in. No corporate theater. No selling your data.
+        Plain disclosure for spawnapp.org — your builds and published apps,
+        account email and payments, the updates list, site analytics and error
+        reports. No corporate theater. No selling your data.
       </p>
       <ul class="product-proof privacy-proof" aria-label="Privacy at a glance">
         <li>No data selling</li>
-        <li>Launch email only</li>
-        <li>Apps stay local</li>
+        <li>Product emails only</li>
+        <li>Private until you publish</li>
         <li>Honest analytics</li>
       </ul>
       <nav class="privacy-jump" aria-label="Privacy sections">
-        <a href="#waitlist">Waitlist</a>
+        <a href="#waitlist">Updates list</a>
         <a href="#websites-inquiries">Studio inquiries</a>
         <a href="#analytics">Analytics</a>
         <a href="#errors">Errors</a>
@@ -165,7 +166,7 @@
     </header>
 
     <section class="privacy-section" id="waitlist" aria-labelledby="privacy-waitlist-h">
-      <h2 id="privacy-waitlist-h" class="privacy-section-title">Launch-list email</h2>
+      <h2 id="privacy-waitlist-h" class="privacy-section-title">Updates-list email</h2>
       <div class="privacy-card">
         <p>
           When you ask for Spawn updates, your email is sent to
@@ -175,7 +176,7 @@
           email.
         </p>
         <p>
-          We use that address for Pro launch updates only — not a
+          We use that address for occasional Spawn product updates only — not a
           newsletter drip, not a sales sequence. If you already signed up, a
           duplicate submit is ignored.
         </p>
@@ -207,7 +208,7 @@
           anonymous browsers by default.
         </p>
         <p>
-          Waitlist signup is also captured server-side so the list survives
+          Updates-list signups are stored server-side so the list survives
           redeploys. Analytics help us see what pages convert and what’s broken —
           not to resell audiences.
         </p>
@@ -227,45 +228,55 @@
     </section>
 
     <section class="privacy-section" id="apps" aria-labelledby="privacy-apps-h">
-      <h2 id="privacy-apps-h" class="privacy-section-title">Your apps &amp; secrets</h2>
+      <h2 id="privacy-apps-h" class="privacy-section-title">Your builds, published apps &amp; secrets</h2>
       <div class="privacy-card">
         <p>
-          Apps you build in Spawn stay on <strong>your machine</strong> until
-          you choose to publish. Secrets and domain settings you configure in
-          the builder are yours — they are not scraped from this marketing site.
+          Apps you make at <a href="/build">Build</a> (their files and undo
+          history) are stored on Spawn’s servers so the preview and Build chat
+          can work. Nothing is public until you publish.
         </p>
         <p>
-          This page covers spawnapp.org (the public marketing / waitlist site).
-          The builder’s local data stays local until you Go Live.
+          <strong>Without an account</strong>, builds are temporary: they live
+          only on this server, are tied to a random token kept in your
+          browser’s local storage (we keep only a hash of it — no name or
+          email), and are cleared when Spawn updates. <strong>Signed in</strong>,
+          the builds you save are stored in our database with your account and
+          survive updates. Delete a build from your build list to remove it, or
+          download the zip any time to keep your own copy.
         </p>
         <p>
-          On-site <a href="/build">Build</a> is different: apps you make there
-          (their files and undo history) last for your session only and are
-          cleared when the service restarts or updates. They are tied to a random token kept in your
-          browser’s local storage — we keep only a hash of it, no name or
-          email. Delete a build from This session to remove it, or download the zip
-          to keep your own copy.
+          When you ask Build chat for a change, your message and the relevant
+          files are sent to the AI model provider that writes the edit. Don’t
+          paste passwords or API keys into chat.
+        </p>
+        <p>
+          <strong>Publishing</strong> copies your app’s files to Spawn Cloud and
+          serves them publicly at &lt;name&gt;.spawnapp.org (and any domain you
+          connect) until you take it offline. Secrets you add for a published
+          app are stored encrypted and are never served with your files.
+          Elite visitor stats are aggregate daily counts — no IP addresses,
+          cookies or personal data.
         </p>
       </div>
     </section>
 
     <section class="privacy-section" id="payments" aria-labelledby="privacy-payments-h">
-      <h2 id="privacy-payments-h" class="privacy-section-title">Payments &amp; Pro accounts</h2>
+      <h2 id="privacy-payments-h" class="privacy-section-title">Payments &amp; accounts</h2>
       <div class="privacy-card">
         <p>
-          Spawn Pro payments are processed by <strong>Stripe</strong> and billed by
+          Spawn Pro and Elite payments are processed by <strong>Stripe</strong> and billed by
           <strong>Degen Social</strong>. Card details go to Stripe, not to our
           servers; we receive your email, plan, and payment status so we can turn
-          Pro on and off. Stripe’s handling is covered by its own
+          your plan on and off. Stripe’s handling is covered by its own
           <a href="https://stripe.com/privacy" rel="noopener">privacy policy</a>.
         </p>
         <p>
           Accounts are optional and sign in by email link: we store your email
           address, your plan, and the builds you save to your account, and send
           one-time sign-in links through a transactional email provider. You
-          subscribe to Pro from your account on spawnapp.org; we store the Stripe
+          subscribe to Pro or Elite from your account on spawnapp.org; we store the Stripe
           customer and subscription IDs linked to it, never card numbers. Builds
-          made without an account stay session-only.
+          made without an account stay temporary.
         </p>
       </div>
     </section>
@@ -275,8 +286,10 @@
       <div class="privacy-card">
         <p>
           PostHog may set analytics cookies so visits and events work reliably.
-          The waitlist itself is an email POST — this marketing site does not
-          use HttpOnly account-session cookies for waitlist signup.
+          The updates-list signup is a plain email POST and sets no cookie.
+          Build may set one HttpOnly cookie
+          (<span class="mono">spawn_build_sid</span>, 30 days) as a fallback
+          that keeps your signed-out builds tied to your browser.
         </p>
         <p>
           When you sign in, we set one HttpOnly session cookie
@@ -292,9 +305,9 @@
       <div class="privacy-card">
         <ul class="privacy-dont-list">
           <li>We do <strong>not</strong> sell your data.</li>
-          <li>We do <strong>not</strong> run a newsletter / pitch-deck drip off the waitlist.</li>
+          <li>We do <strong>not</strong> run a newsletter / pitch-deck drip off the updates list.</li>
           <li>We do <strong>not</strong> claim fake “compliance badges” or invent a legal entity for theater.</li>
-          <li>We do <strong>not</strong> hold your Spawn project files on this marketing host.</li>
+          <li>We do <strong>not</strong> publish or share your builds unless you press Publish.</li>
         </ul>
       </div>
     </section>
@@ -303,18 +316,17 @@
       <h2 id="privacy-contact-h" class="privacy-section-title">Questions</h2>
       <div class="privacy-card">
         <p>
-          Privacy questions about this site, your account or the
-          mailing list: send a message from the <a href="/contact">contact page</a> — we’ll
-          respond by email. For product privacy on your
-          machine, see the FAQ
-          <a href="/faq#privacy">Privacy &amp; machine</a> section.
+          Privacy questions about this site, your account, your builds or the
+          updates list: send a message from the <a href="/contact">contact page</a> — we’ll
+          respond by email. More answers in the FAQ
+          <a href="/faq#privacy">Privacy &amp; storage</a> section.
         </p>
       </div>
     </section>
 
     <section class="privacy-cta how-cta" aria-labelledby="privacy-cta-h">
       <h2 id="privacy-cta-h">Ready when you are</h2>
-      <p>Join the waitlist, or dig into FAQ privacy answers first.</p>
+      <p>Start a build — nothing goes public until you publish.</p>
       <div class="product-hero-links product-cta-links privacy-actions">
         <a class="btn-solid" href="/build">Start building</a>
         <a class="link-quiet" href="/faq#privacy">FAQ — Privacy</a>
