@@ -108,6 +108,14 @@
     if (!note) return;
     note.textContent = msg || "";
     note.classList.toggle("is-error", !!isError);
+    /* On phones, Create scrolls down to the preview; if it then fails, bring the error back into view. */
+    if (isError && msg && note.scrollIntoView) {
+      var r = note.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > (window.innerHeight || 700)) {
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try { note.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); } catch (_) {}
+      }
+    }
   }
 
   function renderTemplates() {
