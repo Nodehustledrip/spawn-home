@@ -2701,6 +2701,19 @@ a.btn-solid:hover { color: var(--accent-ink); }
 .foot a { color: var(--muted); }
 .foot a:hover { color: var(--accent); }
 
+.foot {
+  flex-wrap: wrap;
+}
+.foot-maker {
+  flex: 1 0 100%;
+  margin: 0.7rem 0 0;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.foot-maker a { color: var(--muted); text-decoration: none; }
+.foot-maker a:hover { color: var(--accent); }
+
+
 /* ——— Command palette ——— */
 .palette {
   position: fixed;
@@ -6693,3 +6706,21 @@ button.btn-ghost-gold:disabled { opacity: .55; cursor: default; transform: none;
 
 /* Inline text links in build intro: 44px tap target without shifting layout */
 .build-intro-link { display: inline-block; padding: 0.7rem 0.15rem; margin: -0.7rem -0.15rem; }
+
+.sc-maker-sec {
+  max-width: 720px;
+  margin: 0 auto 3rem;
+  padding: 0 1.25rem;
+}
+.sc-maker-sec h2 {
+  margin: 0.35rem 0 0.7rem;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.sc-maker-sec p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.sc-maker-sec a { color: var(--text); }
+.sc-maker-sec a:hover { color: var(--accent); }
