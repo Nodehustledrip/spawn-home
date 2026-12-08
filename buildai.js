@@ -29,6 +29,9 @@ const ALLOWED_PATH = /^public\/[a-z0-9][a-z0-9_-]{0,40}\.(html|css)$/i;
 /* ---------- Providers ----------
  * openai     — paid (OPENAI_API_KEY / AI_API_KEY). Skipped when FREE_AI=1 or when the
  *              account reports no credits (insufficient_quota / credit exhausted / 402).
+ *              Tried last, after the free providers.
+ * Any provider that answers 401/403 (expired/invalid/forbidden key) is skipped for a
+ * cooldown so a dead key is not retried — and does not add latency — on every request.
  * groq       — free tier, no card (GROQ_API_KEY). OpenAI-compatible.
  * openrouter — free ":free" models (OPENROUTER_API_KEY). OpenAI-compatible.
  * When none is usable, /build edits run on offline rules (webedit.js) — still free.
@@ -90,27 +93,16 @@ function configuredProviders() {
       jsonMode: true,
     });
   }
-  if (openaiUsable()) {
-    list.push({
-      id: "openai",
-      label: "OpenAI",
-      paid: true,
-      base: openaiBase(),
-      model: openaiModel(),
-      key: openaiKey,
-      maxHtml: MAX_HTML_CHARS,
-      maxCss: MAX_CSS_CHARS,
-      maxTokens: 8000,
-      jsonMode: true,
-    });
-  }
   if (env("GROQ_API_KEY")) {
     list.push({
       id: "groq",
       label: "Groq",
       paid: false,
       base: "https://api.groq.com/openai/v1",
-      model: env("GROQ_MODEL") || "llama-3.3-70b-versatile",
+      /* llama-3.3-70b-versatile left Groq's free tier on 2026-08-16; gpt-oss-120b is the
+       * free-tier replacement. Reasoning effort is kept low so JSON edits come back fast. */
+      model: env("GROQ_MODEL") || "openai/gpt-oss-120b",
+      reasoningEffort: env("GROQ_REASONING_EFFORT") || "low",
       key: function () {
         return env("GROQ_API_KEY");
       },
@@ -127,7 +119,7 @@ function configuredProviders() {
       label: "OpenRouter",
       paid: false,
       base: "https://openrouter.ai/api/v1",
-      model: env("OPENROUTER_MODEL") || "meta-llama/llama-3.3-70b-instruct:free",
+      model: env("OPENROUTER_MODEL") || "google/gemma-4-31b-it:free",
       key: function () {
         return env("OPENROUTER_API_KEY");
       },
@@ -138,10 +130,55 @@ function configuredProviders() {
       extraHeaders: { "HTTP-Referer": "https://spawnapp.org/build", "X-Title": "Spawn Build" },
     });
   }
+  if (openaiUsable()) {
+    list.push({
+      id: "openai",
+      label: "OpenAI",
+      paid: true,
+      base: openaiBase(),
+      model: openaiModel(),
+      key: openaiKey,
+      /* Paid backup sits last; don't let a slow/hung reply hold an edit for the full 60s. */
+      timeoutMs: num("OPENAI_TIMEOUT_MS", 20000),
+      maxHtml: MAX_HTML_CHARS,
+      maxCss: MAX_CSS_CHARS,
+      maxTokens: 8000,
+      jsonMode: true,
+    });
+  }
   return list;
 }
 
 const FREE_QUOTA_COOLDOWN_MS = Number(process.env.AI_QUOTA_COOLDOWN_MS || 15 * 60 * 1000);
+/* 401/403 = the key itself is rejected (expired, revoked, no access). Retrying it on every
+ * request only adds latency, so skip that provider for a while, then probe again. */
+const AUTH_COOLDOWN_MS = Number(process.env.AI_AUTH_COOLDOWN_MS || 6 * 60 * 60 * 1000);
+const authDead = {}; // provider id -> timestamp of 401/403
+const AUTH_CODES = /invalid_api_key|api_key_invalid|unauthenticated|unauthorized|permission_denied|authentication/i;
+function isAuthDead(id) {
+  const t = authDead[id];
+  if (!t) return false;
+  if (Date.now() - t > AUTH_COOLDOWN_MS) {
+    delete authDead[id];
+    return false;
+  }
+  return true;
+}
+/** Record a provider failure; returns "auth" | "quota" | null for what it was classified as. */
+function noteProviderFailure(p, err, code) {
+  const status = err && err.httpStatus;
+  if (status === 401 || status === 403 || (status !== 429 && AUTH_CODES.test(String(code || "")))) {
+    authDead[p.id] = Date.now();
+    console.error("[build-ai] " + p.id + " key rejected (" + (status || code) + "), skipping it for " + Math.round(AUTH_COOLDOWN_MS / 60000) + " min");
+    return "auth";
+  }
+  const quota = err && (status === 402 || status === 429 || QUOTA_CODES.test(String(code || "")));
+  if (quota) {
+    quotaDead[p.id] = Date.now();
+    return "quota";
+  }
+  return null;
+}
 function isQuotaDead(id) {
   const t = quotaDead[id];
   if (!t) return false;
@@ -158,7 +195,7 @@ function isQuotaDead(id) {
 function activeProviders() {
   return configuredProviders().filter(function (p) {
     if (p.paid && freeOnly()) return false;
-    return !isQuotaDead(p.id);
+    return !isQuotaDead(p.id) && !isAuthDead(p.id);
   });
 }
 
@@ -175,7 +212,7 @@ async function probePaid() {
   const p = configuredProviders().find(function (x) {
     return x.paid;
   });
-  if (!p || freeOnly() || isQuotaDead(p.id)) return;
+  if (!p || freeOnly() || isQuotaDead(p.id) || isAuthDead(p.id)) return;
   if (Date.now() - probeAt < PROBE_TTL_MS) return;
   if (probing) return probing;
   probeAt = Date.now();
@@ -193,8 +230,8 @@ async function probePaid() {
       });
       if (!res.ok) {
         const code = await errorCode(res);
-        if (res.status === 402 || QUOTA_CODES.test(code)) {
-          quotaDead[p.id] = Date.now();
+        const kind = noteProviderFailure(p, { httpStatus: res.status }, code);
+        if (kind) {
           lastFailure = { at: Date.now(), code: code, provider: p.id };
         }
       }
@@ -358,6 +395,7 @@ function _resetLimits() {
   ownerDay.clear();
   ownerTier.clear();
   Object.keys(quotaDead).forEach(function (k) { delete quotaDead[k]; });
+  Object.keys(authDead).forEach(function (k) { delete authDead[k]; });
   lastFailure = null;
 }
 
@@ -787,23 +825,25 @@ function hedgedGenerate(p, system, userText, maxTokens, budgetMs, temperature, o
   });
 }
 
-async function callProvider(p, userText) {
-  if (p.kind === "gemini") return hedgedGemini(p, SYSTEM, userText, p.maxTokens, num("AI_EDIT_BUDGET_MS", 45000), 0.3);
+async function callProvider(p, userText, system, maxTokens) {
+  system = system || SYSTEM;
+  if (p.kind === "gemini") return hedgedGemini(p, system, userText, maxTokens || p.maxTokens, num("AI_EDIT_BUDGET_MS", 45000), 0.3);
   const ctrl = new AbortController();
   const timer = setTimeout(function () {
     ctrl.abort();
-  }, TIMEOUT_MS);
+  }, p.timeoutMs || TIMEOUT_MS);
   try {
     const body = {
       model: p.model,
       temperature: 0.2,
-      max_tokens: p.maxTokens,
+      max_tokens: maxTokens || p.maxTokens,
       messages: [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: system },
         { role: "user", content: userText },
       ],
     };
     if (p.jsonMode) body.response_format = { type: "json_object" };
+    if (p.reasoningEffort) body.reasoning_effort = p.reasoningEffort;
     const res = await fetch(p.base + "/chat/completions", {
       method: "POST",
       headers: Object.assign(
@@ -821,8 +861,11 @@ async function callProvider(p, userText) {
       throw e;
     }
     const data = JSON.parse(await res.text());
-    const content =
+    let content =
       data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (Array.isArray(content)) {
+      content = content.map(function (x) { return x && typeof x.text === "string" ? x.text : ""; }).join("");
+    }
     if (!content) throw new Error("Empty model response");
     return extractJson(content);
   } finally {
@@ -952,9 +995,8 @@ async function applyAiEdit(root, message, ip, owner) {
       const code = (err && err.code) || (err && err.name === "AbortError" ? "timeout" : "model_error");
       console.error("[build-ai] " + p.id + " call failed:", (err && err.message) || "error");
       lastFailure = { at: Date.now(), code: code, provider: p.id };
-      const quota = err && (err.httpStatus === 402 || err.httpStatus === 429 || QUOTA_CODES.test(code));
-      if (quota) quotaDead[p.id] = Date.now();
-      lastReason = quota ? "quota" : code === "timeout" ? "timeout" : "model_error";
+      const kind = noteProviderFailure(p, err, code);
+      lastReason = kind === "quota" ? "quota" : code === "timeout" ? "timeout" : "model_error";
       continue;
     }
     if (lastFailure && lastFailure.provider === p.id) lastFailure = null;
@@ -1063,10 +1105,10 @@ function finalizeSite(out) {
  * Resolves { ok:true, provider, model, reply } or { ok:false, reason } (scaffold left untouched).
  */
 async function generateSite(root, info, ip, owner, onText) {
-  const p = activeProviders().find(function (x) {
-    return x.kind === "gemini";
-  });
-  if (!p) return { ok: false, reason: configuredProviders().length ? "quota" : "not_configured" };
+  /* Walk providers in order (Gemini -> Groq -> OpenRouter -> OpenAI-if-alive). Providers whose
+   * key was rejected (401/403) or is out of quota are already filtered out by activeProviders. */
+  const providers = activeProviders();
+  if (!providers.length) return { ok: false, reason: configuredProviders().length ? "quota" : "not_configured" };
   const limited = rateCheck(ip || "unknown", owner);
   if (limited) return { ok: false, reason: limited };
   const name = String((info && info.name) || "").slice(0, 80);
@@ -1077,22 +1119,42 @@ async function generateSite(root, info, ip, owner, onText) {
     "\nStarting layout preference: " + String((info && info.template) || "best fit") +
     "\nAccent colour to build the palette around: " + String((info && info.accent) || "#5eead4") +
     "\nCurrent year: " + new Date().getFullYear();
-  try {
-    const out = await hedgedGenerate(p, GEN_SYSTEM, user, 32000, num("AI_GENERATE_BUDGET_MS", 90000), 0.7, onText);
-    const site = finalizeSite(out);
-    if (lastFailure && lastFailure.provider === p.id) lastFailure = null;
-    const pub = path.join(root, "public");
-    commit(root, { "public/index.html": site.html, "public/styles.css": site.css });
-    if (!fs.existsSync(path.join(pub, "index.html"))) return { ok: false, reason: "write_failed" };
-    return { ok: true, provider: p.id, model: p.model, reply: String((out && out.reply) || "").slice(0, 300) };
-  } catch (err) {
-    const code = (err && err.code) || (err && err.name === "AbortError" ? "timeout" : "model_error");
-    console.error("[build-ai] generate failed:", code, String((err && err.message) || "").slice(0, 120));
-    lastFailure = { at: Date.now(), code: code, provider: p.id };
-    const quota = err && (err.httpStatus === 429 || QUOTA_CODES.test(code));
-    if (quota) quotaDead[p.id] = Date.now();
-    return { ok: false, reason: quota ? "quota" : code === "timeout" ? "timeout" : "model_error" };
+  let lastReason = "model_error";
+  let streamedAny = false;
+  const trackText = onText
+    ? function (t, info2) {
+        if (t) streamedAny = true;
+        onText(t, info2);
+      }
+    : null;
+  for (let i = 0; i < providers.length; i++) {
+    const p = providers[i];
+    try {
+      let out;
+      if (p.kind === "gemini") {
+        out = await hedgedGenerate(p, GEN_SYSTEM, user, 32000, num("AI_GENERATE_BUDGET_MS", 90000), 0.7, trackText);
+      } else {
+        if (streamedAny && onText) {
+          try { onText(null, { reset: true, streamed: true }); } catch (_) {}
+          streamedAny = false;
+        }
+        out = await callProvider(p, user, GEN_SYSTEM, p.generateMaxTokens || 8000);
+      }
+      const site = finalizeSite(out);
+      if (lastFailure && lastFailure.provider === p.id) lastFailure = null;
+      const pub = path.join(root, "public");
+      commit(root, { "public/index.html": site.html, "public/styles.css": site.css });
+      if (!fs.existsSync(path.join(pub, "index.html"))) return { ok: false, reason: "write_failed" };
+      return { ok: true, provider: p.id, model: p.model, reply: String((out && out.reply) || "").slice(0, 300) };
+    } catch (err) {
+      const code = (err && err.code) || (err && err.name === "AbortError" ? "timeout" : "model_error");
+      console.error("[build-ai] generate failed (" + p.id + "):", code, String((err && err.message) || "").slice(0, 120));
+      lastFailure = { at: Date.now(), code: code, provider: p.id };
+      const kind = noteProviderFailure(p, err, code);
+      lastReason = kind === "quota" ? "quota" : code === "timeout" ? "timeout" : "model_error";
+    }
   }
+  return { ok: false, reason: lastReason };
 }
 
 /* ---------- Click-to-edit: rewrite ONE element ---------- */
@@ -1130,25 +1192,31 @@ function checkElementReplacement(before, after) {
 }
 
 async function editElement(outer, context, prompt, ip, owner) {
-  const p = activeProviders().find(function (x) { return x.kind === "gemini"; });
-  if (!p) return { ok: false, reason: configuredProviders().length ? "quota" : "not_configured" };
+  const providers = activeProviders();
+  if (!providers.length) return { ok: false, reason: configuredProviders().length ? "quota" : "not_configured" };
   const limited = rateCheck(ip || "unknown", owner);
   if (limited) return { ok: false, reason: limited };
   const user =
     "Instruction: " + String(prompt || "").slice(0, 500) +
     "\n\nSurrounding section (context only, do not return it):\n" + truncate(String(context || ""), 4000) +
     "\n\nElement to replace (return its replacement):\n" + String(outer || "").slice(0, 16000);
-  try {
-    const out = await hedgedGemini(p, ELEMENT_SYSTEM, user, 12000, 45000, 0.4);
-    const html = checkElementReplacement(outer, out && out.html);
-    return { ok: true, html: html, reply: String((out && out.reply) || "Updated.").slice(0, 200), provider: p.id, model: p.model };
-  } catch (err) {
-    const code = (err && err.code) || (err && err.name === "AbortError" ? "timeout" : "model_error");
-    console.error("[build-ai] element edit failed:", code);
-    const quota = err && (err.httpStatus === 429 || QUOTA_CODES.test(code));
-    if (quota) quotaDead[p.id] = Date.now();
-    return { ok: false, reason: quota ? "quota" : code };
+  let lastReason = "model_error";
+  for (const p of providers) {
+    try {
+      const out =
+        p.kind === "gemini"
+          ? await hedgedGemini(p, ELEMENT_SYSTEM, user, 12000, 45000, 0.4)
+          : await callProvider(p, user, ELEMENT_SYSTEM, Math.min(p.maxTokens, 4000));
+      const html = checkElementReplacement(outer, out && out.html);
+      return { ok: true, html: html, reply: String((out && out.reply) || "Updated.").slice(0, 200), provider: p.id, model: p.model };
+    } catch (err) {
+      const code = (err && err.code) || (err && err.name === "AbortError" ? "timeout" : "model_error");
+      console.error("[build-ai] element edit failed (" + p.id + "):", code);
+      const kind = noteProviderFailure(p, err, code);
+      lastReason = kind === "quota" ? "quota" : code;
+    }
   }
+  return { ok: false, reason: lastReason };
 }
 
 module.exports = {
