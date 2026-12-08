@@ -154,7 +154,7 @@ const FREE_QUOTA_COOLDOWN_MS = Number(process.env.AI_QUOTA_COOLDOWN_MS || 15 * 6
  * request only adds latency, so skip that provider for a while, then probe again. */
 const AUTH_COOLDOWN_MS = Number(process.env.AI_AUTH_COOLDOWN_MS || 6 * 60 * 60 * 1000);
 const authDead = {}; // provider id -> timestamp of 401/403
-const AUTH_CODES = /invalid_api_key|api_key_invalid|unauthenticated|unauthorized|permission_denied|authentication/i;
+const AUTH_CODES = /invalid_api_key|api_key_invalid|expired_secret_key|unauthenticated|unauthorized|permission_denied|authentication/i;
 function isAuthDead(id) {
   const t = authDead[id];
   if (!t) return false;
@@ -264,7 +264,7 @@ async function status() {
   const lead = active[0] || null;
   const recent = lastFailure && Date.now() - lastFailure.at < FAILURE_TTL_MS ? lastFailure : null;
   const paidSkipped = all.some(function (p) {
-    return p.paid && (freeOnly() || isQuotaDead(p.id));
+    return p.paid && (freeOnly() || isQuotaDead(p.id) || isAuthDead(p.id));
   });
   const remaining = dailyRemaining();
   const capped = !!lead && remaining <= 0;
@@ -296,7 +296,13 @@ async function status() {
     dailyRemaining: lead ? remaining : null,
     capped: capped,
     paidSkipped: paidSkipped,
-    paidSkipReason: paidSkipped ? (freeOnly() ? "free_only" : "no_credits") : null,
+    paidSkipReason: paidSkipped
+      ? freeOnly()
+        ? "free_only"
+        : all.some(function (p) { return p.paid && isAuthDead(p.id); })
+        ? "key_rejected"
+        : "no_credits"
+      : null,
     message:
       mode === "ai"
         ? "AI Build ready"
