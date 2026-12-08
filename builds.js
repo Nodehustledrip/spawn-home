@@ -809,8 +809,15 @@ function mount(app) {
         real = (out.changes || []).filter(function (c) {
           return c.action !== "skip";
         });
-        if (ai && !real.length && ai.reply) out.reply = ai.reply;
-        else if (ai && ai.reason !== "no_changes" && ai.reason !== "not_configured") {
+        if (ai && !real.length && ai.reason === "no_changes") {
+          /* The model answered but none of its edits applied (text it meant to replace was not
+           * on the page, or the change was already there). Its reply would read "I've added…"
+           * over an unchanged preview, so say plainly that nothing changed. */
+          const skip = (out.changes || []).filter(function (c) { return c.action === "skip" && c.detail; })[0];
+          out.reply = skip
+            ? "No change made — " + skip.detail + "."
+            : "No change made — that edit didn't match anything on this page. Try naming the section or the exact text to change.";
+        } else if (ai && ai.reason !== "no_changes" && ai.reason !== "not_configured") {
           out.reply = (out.reply || "") + " (" + aiFallbackNote(ai.reason, "edit") + ")";
         }
         out.mode = "offline";

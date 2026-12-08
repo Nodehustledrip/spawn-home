@@ -52,3 +52,13 @@ test("changelog: dated entries since November 1, no commit hashes", () => {
   assert.match(changelog, /Gallery of published apps/);
   assert.match(changelog, /Free Build AI/);
 });
+
+test("build chat: an edit that changed nothing says so (no model 'I've added…' over an unchanged preview)", () => {
+  const builds = fs.readFileSync(path.join(root, "builds.js"), "utf8");
+  assert.match(builds, /ai\.reason === "no_changes"/);
+  assert.match(builds, /No change made — /);
+  assert.doesNotMatch(builds, /ai && !real\.length && ai\.reply\) out\.reply = ai\.reply/);
+  // "Updated" flash and edit count only for changes that actually applied (not skips).
+  assert.match(buildApp, /c\.action !== "skip"/);
+  assert.match(buildApp, /if \(applied\) flashSaved\("Updated"\)/);
+});

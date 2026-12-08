@@ -942,12 +942,13 @@
         var path = res.data.previewPath || "/preview/" + state.activeId + "/";
         showPreview(path);
         emit("spawn:changed", { id: state.activeId, reason: "chat" });
-        if ((res.data.changes || []).length) flashSaved("Updated");
+        var applied = (res.data.changes || []).filter(function (c) { return c && c.action !== "skip"; }).length;
+        if (applied) flashSaved("Updated");
         if (res.data.build) {
           state.builds = state.builds.map(function (b) {
             if (b.id !== res.data.build.id) return b;
             var next = Object.assign({}, b, res.data.build);
-            if ((res.data.changes || []).length) {
+            if (applied) {
               next.editCount = (b.editCount || 0) + 1;
               next.updatedAt = new Date().toISOString();
             }
